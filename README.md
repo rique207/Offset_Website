@@ -1,9 +1,21 @@
-# Offset Studio V9
+# Offset Studio website
 
-Deploy the extracted files at the root of a Vercel project (Framework: Other). Keep `api/`, `lib/`, `index.html` and `vercel.json` together. No build command, cookies or API keys required. Node.js 22 recommended.
+Site em inglês, responsivo e monocromático. O ficheiro index.html é autocontido, com os logótipos fornecidos incorporados. Abre-o no browser para visualizar o design, sem precisar de instalar nada. A versão local não apresenta estatísticas reais nem avatares da equipa porque necessita das APIs no servidor.
 
-`/api/stats` and `/api/team` are Vercel serverless functions. The website first uses these endpoints, then tries public Roblox endpoints and the third-party RoProxy public relay if necessary. Only public group and username queries are sent; no login or secrets. In a static or file preview, browser requests depend on CORS and network access. Last successful values are stored locally where permitted, and the page retries automatically. A first visit with no network cannot display real data. The site does not fabricate Roblox figures or avatars.
+## Publicar gratuitamente na Vercel
+1. Extrai o ZIP e coloca a pasta num repositório GitHub (ou usa a CLI da Vercel).
+2. Em https://vercel.com/new importa o repositório; seleciona framework **Other**, sem build command e sem output directory personalizado.
+3. Faz Deploy. A função `/api/stats` deve ser disponibilizada automaticamente pela Vercel.
+4. Testa a rota `/api/stats` no domínio publicado. Se o Roblox bloquear ou limitar pedidos da Vercel, o site mostrará um estado de indisponibilidade, sem fabricar contagens.
 
-Group: 244968556. Team usernames: lovevyrn, rikdevv, ZitDex, ZNinja1212 (IdkDen). Edit the HTML and `lib/roblox.js` together if changing identifiers; the shared code is embedded in the HTML for the standalone preview.
+Para desenvolvimento local com Node.js 20+ e npm: `npx vercel dev`.
 
-Test `/api/stats` and `/api/team` after publishing. A 503 indicates upstream unavailability; 404 indicates deployment routing failure. If both Roblox and RoProxy are unavailable, retry later. The fallback proxy is a third-party service, not controlled by Offset or Roblox.
+## Dados
+- Grupo Roblox: 244968556 (CashCow Collective), fornecido como grupo oficial da Offset.
+- API: lista todos os jogos públicos do grupo, consulta visitas/jogadores e thumbnails, soma as visitas e jogadores e obtém o número de membros do grupo. Atualização no browser de 60 em 60 segundos enquanto a página está visível. Cache no servidor/CDN.
+- As estatísticas abrangem os jogos públicos retornados pelo grupo, não jogos privados ou de outros grupos.
+- Vyrn, RIK e Zit usam avatares oficiais do Roblox, resolvidos por username pela rota `/api/team` (lovevyrn, rikdevv, ZitDex). IdkDen mantém as iniciais. Quando o Roblox não disponibiliza a imagem ou o site é aberto diretamente por ficheiro, é mostrado um ícone neutro. Testa `/api/team` após a publicação. Os cargos “Co” foram interpretados como “Co-owner”. Para mudar nomes/cargos/links, procura as constantes `team`, `social` e `CONFIG` no HTML.
+- As imagens e contagens reais dependem da disponibilidade da API pública Roblox. Não foi possível confirmar a ligação à API no ambiente de criação. Não são incluídos números fictícios nem jogos inventados.
+
+### Offline avatar cache (V5)
+On Windows, extract the ZIP and run `ATUALIZAR-AVATARES.bat` (Python 3 required). This fetches the three Roblox profile headshots and embeds them directly in `index.html`. The same HTML can then be opened locally or deployed to Vercel. Run again to refresh the saved images. If the Roblox API is unreachable, the updater reports an error and does not invent an avatar. The hosted version still attempts `/api/team`, with the saved images as fallback.
