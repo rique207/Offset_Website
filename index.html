@@ -114,10 +114,10 @@ body{background:#090909}
  background:radial-gradient(circle clamp(210px,28vw,420px) at var(--hx,75%) var(--hy,42%),#343434 0%,#242424 32%,#151515 60%,transparent 100%),
  radial-gradient(circle clamp(200px,26vw,380px) at 76% 43%,#212121 0%,#111 50%,transparent 100%),#090909;
 }
-.hero-art{perspective:720px;perspective-origin:50% 50%;--tx:0px;--ty:0px}
+.hero-art{perspective:1100px;perspective-origin:50% 50%;--tx:0px;--ty:0px}
 .hero-art:before{inset:5%;background:radial-gradient(circle closest-side,#ffffff17 0%,#ffffff0a 37%,transparent 100%);filter:blur(16px)}
 .logo-action{transform-style:preserve-3d;transform:translate3d(var(--tx),var(--ty),0) rotateX(var(--rx)) rotateY(var(--ry));will-change:transform;transition:none}
-.logo-action .art-logo{transform:translateZ(32px);transition:none;filter:drop-shadow(0 24px 24px #0009) drop-shadow(0 0 32px #ffffff25)}
+.logo-action .art-logo{transform:translateZ(12px);transition:none;filter:drop-shadow(0 24px 24px #0009) drop-shadow(0 0 32px #ffffff25)}
 @media(pointer:coarse){.logo-action{transform:none;will-change:auto}.logo-action .art-logo{transform:none}}
 @media(prefers-reduced-motion:reduce){.logo-action{transform:none!important;will-change:auto}.logo-action .art-logo{transform:none!important}}
 </style></head><body><div class="scroll-track" aria-hidden="true"></div>
@@ -231,7 +231,7 @@ if(!reduced&&finePointer.matches){
   const y=pointer?pointer.y:a.top+a.height/2;
   const dx=clamp((x-a.left-a.width/2)/Math.max(a.width*.65,innerWidth*.22),-1,1);
   const dy=clamp((y-a.top-a.height/2)/Math.max(a.height*.65,innerHeight*.28),-1,1);
-  const target={rx:-dy*31,ry:dx*37,tx:dx*25,ty:dy*20,hx:clamp(x-h.left,0,h.width),hy:clamp(y-h.top,0,h.height)};
+  const target={rx:-dy*13,ry:dx*17,tx:dx*9,ty:dy*7,hx:clamp(x-h.left,0,h.width),hy:clamp(y-h.top,0,h.height)};
   if(!ready){current.hx=h.width*.75;current.hy=h.height*.42;ready=true}
   let moving=false;
   for(const k of Object.keys(target)){const d=target[k]-current[k];current[k]+=d*ease;if(Math.abs(d)>.035)moving=true}
