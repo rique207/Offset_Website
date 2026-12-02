@@ -47,7 +47,7 @@ body{background:#090909}
 .game,.social,.person{--mx:50%;--my:50%;isolation:isolate}
 .game:after,.social:after,.person:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse 180px 130px at var(--mx) var(--my),#ffffff14,transparent 75%);opacity:0;transition:opacity .35s}
 .game{position:relative}.social{position:relative;overflow:hidden}.game:hover:after,.social:hover:after,.person:hover:after{opacity:1}
-.game{animation:cardArrive .7s var(--ease) both}
+.game{animation:cardArrive .7s var(--ease) backwards}
 @keyframes cardArrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .game:hover{border-color:#888}.game-link .arr,.social .arr{transition:transform .35s var(--ease),background .25s,color .25s}.game-link:hover .arr,.social:hover .arr{transform:rotate(-12deg) translate(2px,-2px)}
 .about-art:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(120deg,transparent 30%,#ffffff12 48%,transparent 64%);transform:translateX(-100%);transition:transform 1s var(--ease);pointer-events:none}.about-art:hover:before{transform:translateX(100%)}
