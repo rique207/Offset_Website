@@ -382,18 +382,18 @@ html .stats,html.low-power .stats{box-shadow:none;background:#141414}
 #gamegrid .game-meta{display:flex;flex-wrap:wrap;gap:8px 17px;align-items:center;margin-bottom:6px}
 #gamegrid .game-stat{display:inline-flex;align-items:center;gap:7px;color:#b1b1b1;font-size:12px;line-height:1.55}
 #gamegrid .game-stat svg{flex-shrink:0;width:15px;height:15px;color:#929292}
-#gamegrid .game-link{display:grid;place-items:center;width:100%;min-height:44px;margin-top:auto;padding:0;border:1px solid #4865ff;border-radius:8px;background:#335bff;color:#fff;text-decoration:none;transition:background-color .2s ease,border-color .2s ease,transform .2s var(--ease)}
-#gamegrid .game-play-icon{display:grid;place-items:center;width:26px;height:26px;transition:transform .2s var(--ease)}
+#gamegrid .game-link{display:flex;align-items:center;justify-content:center;gap:0;position:relative;overflow:hidden;isolation:isolate;width:100%;height:44px;min-height:44px;margin-top:auto;padding:0;border:1px solid #e8e8e8;border-radius:8px;background:#f5f5f5;color:#111;text-decoration:none;transition:background-color .25s ease,border-color .25s ease,transform .25s var(--ease),box-shadow .25s ease}
+#gamegrid .game-play-icon{display:flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px;height:26px;position:relative;z-index:1;margin:0;padding:0;line-height:0;transition:transform .25s var(--ease)}
 #gamegrid .game-play-icon svg{display:block;width:25px;height:25px}
 #gamegrid .game-link:focus-visible{outline:2px solid #eee;outline-offset:3px}
 #gamegrid .game:focus-within{border-color:#9c9c9c}
-#gamegrid .game-link:focus-visible{background:#486aff;border-color:#7890ff}
+#gamegrid .game-link:focus-visible{background:#dedede;border-color:#fff}
 #gamegrid .empty{background:#111;border:1px solid #292929;box-shadow:none;border-radius:13px}
 #gamegrid .empty:before{display:none}
 @media(hover:hover) and (pointer:fine){
  #gamegrid .game:hover,#gamegrid .game:focus-within{transform:translateY(-7px);border-color:#9c9c9c;box-shadow:none}
  #gamegrid .game:hover .game-info,#gamegrid .game:focus-within .game-info{background:#1b1b1b}
- #gamegrid .game-link:hover{background:#486aff;border-color:#7890ff}
+ #gamegrid .game-link:hover{background:#dedede;border-color:#fff;transform:translateY(-2px);box-shadow:0 5px 16px #ffffff12}
  #gamegrid .game:hover .game-info h3,#gamegrid .game:focus-within .game-info h3{filter:none}
  #gamegrid .game:hover .game-img img:not(.placeholder),#gamegrid .game:focus-within .game-img img:not(.placeholder){transform:scale(1.045);filter:saturate(1)}
  #gamegrid .game-link:hover .game-play-icon,#gamegrid .game-link:focus-visible .game-play-icon{transform:scale(1.1)}
@@ -414,10 +414,15 @@ html .stats,html.low-power .stats{box-shadow:none;background:#141414}
 #gamegrid .game{scroll-snap-align:start}
 #gamegrid .empty{grid-column:1/-1}
 #gamegrid.game-grid:focus-visible{outline:1px solid #777;outline-offset:4px;border-radius:12px}
-#gamegrid .game-link:active{background:#2849d8;transform:scale(.985)}
+#gamegrid .game-link:active{background:#c9c9c9;transform:scale(.985)}
 @media(max-width:1000px){#gamegrid.game-grid:not([data-layout="empty"]){grid-auto-columns:min(460px,calc((100% - 16px)/2))}}
 @media(max-width:650px){#gamegrid.game-grid:not([data-layout="empty"]){grid-auto-columns:min(400px,85%);gap:12px}#gamegrid.game-grid[data-layout="single"]{grid-auto-columns:min(400px,100%)}}
 @media(prefers-reduced-motion:reduce){#gamegrid .game-link:active,#gamegrid .game-link:hover .game-play-icon,#gamegrid .game-link:focus-visible .game-play-icon{transform:none}}
+
+/* Subtle monochrome button sheen, only while interacting. */
+#gamegrid .game-link::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,#ffffffa0 50%,transparent 70%);transform:translateX(-120%);transition:transform .5s var(--ease)}
+@media(hover:hover) and (pointer:fine){#gamegrid .game-link:hover::before{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){#gamegrid .game-link:hover{transform:none}#gamegrid .game-link::before{display:none}}
 </style></head><body>
 <header class="nav"><div class="wrap nav-inner"><a class="brand" href="#home" aria-label="Offset home"><img src="assets/offset-logo.png" alt="">offset</a><nav class="nav-links" id="navlinks"><a href="#home">Home</a><a href="#games">Games</a><a href="#about">About</a><a href="#team">Team</a><a href="#community">Community</a><span class="nav-indicator" aria-hidden="true"></span></nav><a class="btn small" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join Discord <span class="arr">↗</span></a><button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-drawer" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button></div></header><dialog class="mobile-drawer" id="mobile-drawer" aria-label="Site navigation"><div class="drawer-inner"><div class="drawer-top"><span class="brand">offset<span style="color:#888">.</span></span><button class="drawer-close" type="button" aria-label="Close navigation" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><p class="drawer-label">EXPLORE / OFFSET STUDIO</p><nav class="drawer-links" aria-label="Mobile navigation"><a href="#home" style="--i:0"><small>01</small><strong>Home</strong><span aria-hidden="true">↗</span></a><a href="#games" style="--i:1"><small>02</small><strong>Games</strong><span aria-hidden="true">↗</span></a><a href="#about" style="--i:2"><small>03</small><strong>About</strong><span aria-hidden="true">↗</span></a><a href="#team" style="--i:3"><small>04</small><strong>Team</strong><span aria-hidden="true">↗</span></a><a href="#community" style="--i:4"><small>05</small><strong>Community</strong><span aria-hidden="true">↗</span></a></nav><div class="drawer-bottom"><a class="btn" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join Discord <span class="arr">↗</span></a><p>INDEPENDENT ROBLOX STUDIO / OFFSET</p></div></div></dialog>
 <main><section class="hero" id="home"><div class="grid-bg"></div><div class="hero-particles" aria-hidden="true"></div><div class="wrap hero-inner"><div><h1 class="hero-in">Beyond the<span class="outline">ordinary.</span></h1><p class="hero-in">We create worlds worth exploring. Built by passionate developers, designed for the players who bring them to life.</p><div class="actions hero-in"><a class="btn" href="#games">Explore our games <span class="arr">↘</span></a><a class="btn ghost" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join the community <span class="arr">↗</span></a></div></div><div class="hero-art" id="heroart"><button class="logo-action" type="button" aria-label="Open Offset Run mini-game" aria-haspopup="dialog"><img class="art-logo" src="assets/offset-logo.png" alt="" fetchpriority="high" decoding="async"></button></div></div></section>
@@ -583,7 +588,7 @@ function gamesRender(games){
   meta.append(players,visits);
   const link=el('a','game-link');link.href=game.placeId?'https://www.roblox.com/games/'+encodeURIComponent(game.placeId):CONFIG.groupUrl;link.target='_blank';link.rel='noopener noreferrer';
   link.setAttribute('aria-label','Play '+(game.name||'experience')+' on Roblox');
-  const play=el('span','game-play-icon');play.setAttribute('aria-hidden','true');play.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3.8a1 1 0 0 0-1.5.87v14.66a1 1 0 0 0 1.5.87l12.5-7.33a1 1 0 0 0 0-1.74Z"/></svg>';
+  const play=el('span','game-play-icon');play.setAttribute('aria-hidden','true');play.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5a1 1 0 0 0-1.5.87v13.26a1 1 0 0 0 1.5.87l12-6.63a1 1 0 0 0 0-1.74Z"/></svg>';
   link.append(play);
   info.append(title,meta,link);card.append(visual,info);fragment.append(card)
  }
