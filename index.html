@@ -573,7 +573,9 @@ function gamesRender(games){
  if(!games.length){root.dataset.layout='empty';empty('More worlds to come','No public experiences were returned by Roblox. Follow the studio for future updates.');return}
  root.dataset.layout=games.length===1?'single':games.length===2||games.length===4?'pair':'multiple';
  const fragment=document.createDocumentFragment();
- for(const game of games){
+ // Temporary carousel stress test: duplicate only rendered cards, never source statistics.
+ const previewGames=CONFIG.groupId===34852864?games.concat(games):games;
+ for(const game of previewGames){
   const card=el('article','game'),visual=el('div','game-img'),img=el('img');
   img.alt='';img.loading='lazy';img.decoding='async';
   const fallback=()=>{img.onerror=null;img.className='placeholder';img.src=ICON};
