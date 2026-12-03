@@ -362,11 +362,47 @@ html .stats,html.low-power .stats{box-shadow:none;background:#141414}
 .stats .stat:after{display:none;content:none}
 .data-state .preview-source{margin-right:auto;color:#aaa}
 @media(max-width:650px){.data-state{flex-wrap:wrap}.data-state .preview-source{flex-basis:100%}}
+
+/* Games / balanced catalogue with original artwork and CSS-only hover. */
+#games .games-heading{align-items:flex-end;gap:14px;margin-bottom:32px}
+#games .games-heading h2{margin:0}
+#games .games-heading .games-source{color:#8e8e8e;font-size:12px;line-height:1.5;margin:0}
+#gamegrid.game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+#gamegrid[data-layout="pair"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gamegrid[data-layout="single"]{grid-template-columns:minmax(0,820px);justify-content:center}
+#gamegrid[data-layout="empty"]{grid-template-columns:minmax(0,1fr)}
+#gamegrid .game{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #2d2d2d;border-radius:13px;background:#111;box-shadow:none;animation:none;transition:transform .28s var(--ease),border-color .25s ease,background-color .25s ease}
+#gamegrid .game:hover{transform:none;box-shadow:none;border-color:#2d2d2d}
+#gamegrid .game-img{aspect-ratio:16/9;width:100%;isolation:isolate;overflow:hidden;background:#1a1a1a}
+#gamegrid .game-img img{filter:none;transition:transform .4s var(--ease)}
+#gamegrid .game:hover .game-img img{transform:none;filter:none}
+#gamegrid .game-img .placeholder{width:29%;height:auto;object-fit:contain;opacity:.6}
+#gamegrid .game-info{display:flex;flex:1;flex-direction:column;gap:13px;padding:22px}
+#gamegrid .game-info h3{font-size:clamp(23px,2.4vw,32px);line-height:1.13;letter-spacing:-.045em;margin:0;overflow-wrap:anywhere}
+#gamegrid .game-meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:5px}
+#gamegrid .game-stat{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;background:#181818;border:1px solid #2b2b2b;border-radius:6px;color:#b8b8b8;font-size:12px;line-height:1.2}
+#gamegrid .game-stat svg{flex-shrink:0;width:15px;height:15px;color:#929292}
+#gamegrid .game-link{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:13px;border-top:1px solid #262626;font-size:13px;line-height:1.3;font-weight:650;color:#eee}
+#gamegrid .game-arrow{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #3a3a3a;border-radius:50%;background:#191919;color:#c5c5c5;transition:background-color .22s,color .22s,border-color .22s,transform .28s var(--ease)}
+#gamegrid .game-arrow svg{width:17px;height:17px}
+#gamegrid .game-link:focus-visible{outline:2px solid #eee;outline-offset:3px;border-radius:5px}
+#gamegrid .game:focus-within{border-color:#9c9c9c}
+#gamegrid .game-link:focus-visible .game-arrow{background:#eee;color:#111;border-color:#eee}
+#gamegrid .empty{background:#111;border:1px solid #292929;box-shadow:none;border-radius:13px}
+#gamegrid .empty:before{display:none}
+@media(hover:hover) and (pointer:fine){
+ #gamegrid .game:hover,#gamegrid .game:focus-within{transform:translateY(-5px);border-color:#898989;background:#181818;box-shadow:none}
+ #gamegrid .game:hover .game-img img:not(.placeholder),#gamegrid .game:focus-within .game-img img:not(.placeholder){transform:scale(1.045)}
+ #gamegrid .game:hover .game-arrow,#gamegrid .game:focus-within .game-arrow{background:#f5f5f5;color:#111;border-color:#f5f5f5;transform:rotate(8deg) scale(1.05)}
+}
+@media(max-width:1000px){#gamegrid.game-grid[data-layout="multiple"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#games .games-heading{display:block;margin-bottom:22px}#games .games-heading .games-source{margin-top:9px}#gamegrid.game-grid,#gamegrid.game-grid[data-layout]{grid-template-columns:minmax(0,1fr);gap:14px}#gamegrid .game{border-radius:11px}#gamegrid .game-info{padding:16px;gap:11px}#gamegrid .game-info h3{font-size:24px}#gamegrid .game-stat{font-size:11px;padding:6px 8px}#gamegrid .game-stat svg{width:13px;height:13px}#gamegrid .game-arrow{width:30px;height:30px;flex-basis:30px}#gamegrid .game-arrow svg{width:15px;height:15px}}
+@media(prefers-reduced-motion:reduce){#gamegrid .game,#gamegrid .game-img img,#gamegrid .game-arrow{transition:none!important}#gamegrid .game:hover,#gamegrid .game:focus-within,#gamegrid .game:hover .game-img img,#gamegrid .game:focus-within .game-img img{transform:none!important}}
 </style></head><body>
 <header class="nav"><div class="wrap nav-inner"><a class="brand" href="#home" aria-label="Offset home"><img src="assets/offset-logo.png" alt="">offset</a><nav class="nav-links" id="navlinks"><a href="#home">Home</a><a href="#games">Games</a><a href="#about">About</a><a href="#team">Team</a><a href="#community">Community</a><span class="nav-indicator" aria-hidden="true"></span></nav><a class="btn small" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join Discord <span class="arr">↗</span></a><button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-drawer" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button></div></header><dialog class="mobile-drawer" id="mobile-drawer" aria-label="Site navigation"><div class="drawer-inner"><div class="drawer-top"><span class="brand">offset<span style="color:#888">.</span></span><button class="drawer-close" type="button" aria-label="Close navigation" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><p class="drawer-label">EXPLORE / OFFSET STUDIO</p><nav class="drawer-links" aria-label="Mobile navigation"><a href="#home" style="--i:0"><small>01</small><strong>Home</strong><span aria-hidden="true">↗</span></a><a href="#games" style="--i:1"><small>02</small><strong>Games</strong><span aria-hidden="true">↗</span></a><a href="#about" style="--i:2"><small>03</small><strong>About</strong><span aria-hidden="true">↗</span></a><a href="#team" style="--i:3"><small>04</small><strong>Team</strong><span aria-hidden="true">↗</span></a><a href="#community" style="--i:4"><small>05</small><strong>Community</strong><span aria-hidden="true">↗</span></a></nav><div class="drawer-bottom"><a class="btn" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join Discord <span class="arr">↗</span></a><p>INDEPENDENT ROBLOX STUDIO / OFFSET</p></div></div></dialog>
 <main><section class="hero" id="home"><div class="grid-bg"></div><div class="hero-particles" aria-hidden="true"></div><div class="wrap hero-inner"><div><h1 class="hero-in">Beyond the<span class="outline">ordinary.</span></h1><p class="hero-in">We create worlds worth exploring. Built by passionate developers, designed for the players who bring them to life.</p><div class="actions hero-in"><a class="btn" href="#games">Explore our games <span class="arr">↘</span></a><a class="btn ghost" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join the community <span class="arr">↗</span></a></div></div><div class="hero-art" id="heroart"><button class="logo-action" type="button" aria-label="Open Offset Run mini-game" aria-haspopup="dialog"><img class="art-logo" src="assets/offset-logo.png" alt="" fetchpriority="high" decoding="async"></button></div></div></section>
 <div class="wrap"><div class="stats reveal"><div class="stat"><div class="stat-top"><span>Total visits</span><span>01</span></div><strong id="visits">—</strong><small>Across Current's experiences</small></div><div class="stat"><div class="stat-top"><span>Playing now</span><span>02</span></div><strong id="players">—</strong><small>Concurrent players</small></div><div class="stat"><div class="stat-top"><span>Group members</span><span>03</span></div><strong id="members">—</strong><small>Roblox community</small></div><div class="stat"><div class="stat-top"><span>Experiences</span><span>04</span></div><strong id="gamesCount">—</strong><small>Public games</small></div></div><div class="data-state" aria-live="polite"><span id="status">Connecting to Roblox…</span><button id="refresh">Refresh</button></div></div>
-<section class="section" id="games"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">01 / Our experiences</div><h2>Play our worlds.</h2></div><p>Temporary catalogue preview using public experiences created by Current.</p></div><div class="game-grid" id="gamegrid" aria-live="polite"><div class="empty"><div><img src="assets/offset-logo.png" alt=""><h3>Loading experiences</h3><p>Connecting to Current's public Roblox catalogue.</p></div></div></div></div></section>
+<section class="section" id="games"><div class="wrap"><div class="section-head reveal games-heading"><h2>Play our worlds.</h2><p class="games-source">Current · Catalogue preview</p></div><div class="game-grid" id="gamegrid" aria-live="polite"><div class="empty"><div><img src="assets/offset-logo.png" alt=""><h3>Loading experiences</h3><p>Connecting to Current's public Roblox catalogue.</p></div></div></div></div></section>
 <section class="section" id="about"><div class="wrap about-layout"><div class="about-art reveal"><img src="assets/offset-brand.webp" alt="Offset studio branding" loading="lazy" decoding="async"></div><div class="about-copy reveal"><div class="eyebrow">02 / Who we are</div><h2>Different by<br>design.</h2><p>Offset is an independent Roblox development studio bringing together artists, programmers and creators with one shared goal: building memorable experiences.</p><p>From the smallest visual detail to the systems behind entire worlds, we care about creativity, craftsmanship and the people who play our games.</p><a class="btn ghost" href="#team">Meet the team <span class="arr">↘</span></a></div></div></section>
 <section class="section" id="team"><div class="wrap"><div class="section-head reveal"><h2>Behind Offset.</h2><p>Meet the people behind our experiences.</p></div><div class="team-grid" id="teamgrid"></div></div></section>
 <section class="section" id="community"><div class="wrap"><div class="section-head reveal"><div><div class="eyebrow">04 / Stay connected</div><h2>Find us online.</h2></div><p>Follow development, discover updates and be part of the Offset community.</p></div><div class="social-grid" id="socialgrid"></div><div class="cta reveal"><div><h2>Let's build what's next.</h2><p>Join our Discord and stay close to everything we're working on.</p></div><a class="btn" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join Offset <span class="arr">↗</span></a></div></div></section></main>
@@ -505,7 +541,34 @@ const topButton=document.querySelector('.backtop-float');let topVisible=false;fu
 
 const compactFormat=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}),standardFormat=new Intl.NumberFormat('en',{maximumFractionDigits:1}),fullFormat=new Intl.NumberFormat('en');const fmt=n=>(n>=100000?compactFormat:standardFormat).format(n);const full=n=>fullFormat.format(n);const stat=(id,value)=>{const node=document.getElementById(id);if(!Number.isFinite(value)){node.textContent='—';return}const prior=Number(node.dataset.value)||0;node.dataset.value=value;node.title=full(value);if(reduced||prior===value){node.textContent=fmt(value);return}const start=performance.now();function step(now){const t=arcadeOpen()||document.hidden?1:Math.min(1,(now-start)/900);node.textContent=fmt(Math.round(prior+(value-prior)*(1-Math.pow(1-t,3))));if(t<1)requestAnimationFrame(step)}requestAnimationFrame(step)};
 let lastGamesKey=null;function empty(title,description){lastGamesKey=null;const card=el('div','empty'),inner=el('div'),img=el('img');img.src=ICON;img.alt='';const link=el('a','btn ghost','View Roblox group ↗');link.href=CONFIG.groupUrl;link.target='_blank';link.rel='noopener noreferrer';inner.append(img,el('h3','',title),el('p','',description),link);card.append(inner);document.querySelector('#gamegrid').replaceChildren(card)}
-function gamesRender(games){const root=document.querySelector('#gamegrid');const key=JSON.stringify(games.map(g=>[g.id,g.name,g.placeId,g.playing,g.visits,g.image]));if(lastGamesKey===key)return;lastGamesKey=key;if(!games.length){empty('More worlds to come','No public experiences were returned by Roblox. Follow the studio for future updates.');return}root.replaceChildren();for(const game of games){const card=el('article','game');const visual=el('div','game-img'),img=el('img');img.alt='';img.loading='lazy';img.decoding='async';const fallback=()=>{img.src=ICON;img.className='placeholder';img.onerror=null};img.onerror=fallback;if(game.image&&/^https:\/\//.test(game.image))img.src=game.image;else fallback();visual.append(img);const info=el('div','game-info');const meta=el('div','game-meta');meta.append(el('span','','◉ '+(Number.isFinite(game.playing)?fmt(game.playing)+' playing':'Players unavailable')),el('span','','↗ '+(Number.isFinite(game.visits)?fmt(game.visits)+' visits':'Visits unavailable')));const link=el('a','game-link','Play on Roblox');link.href=game.placeId?'https://www.roblox.com/games/'+encodeURIComponent(game.placeId):CONFIG.groupUrl;link.target='_blank';link.rel='noopener noreferrer';link.append(el('span','arr','↗'));info.append(el('h3','',game.name||'Experience'),meta,link);card.append(visual,info);root.append(card)}}
+function gamesRender(games){
+ const root=document.querySelector('#gamegrid'),key=JSON.stringify(games.map(g=>[g.id,g.name,g.placeId,g.playing,g.visits,g.image]));
+ if(lastGamesKey===key)return;
+ lastGamesKey=key;
+ if(!games.length){root.dataset.layout='empty';empty('More worlds to come','No public experiences were returned by Roblox. Follow the studio for future updates.');return}
+ root.dataset.layout=games.length===1?'single':games.length===2||games.length===4?'pair':'multiple';
+ const fragment=document.createDocumentFragment();
+ for(const game of games){
+  const card=el('article','game'),visual=el('div','game-img'),img=el('img');
+  img.alt='';img.loading='lazy';img.decoding='async';
+  const fallback=()=>{img.onerror=null;img.className='placeholder';img.src=ICON};
+  img.onerror=fallback;if(game.image&&/^https:\/\//.test(game.image))img.src=game.image;else fallback();
+  visual.append(img);
+  const info=el('div','game-info'),title=el('h3','',game.name||'Experience'),meta=el('div','game-meta');
+  const players=el('span','game-stat'),visits=el('span','game-stat');
+  players.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+  visits.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+  players.append(el('span','game-stat-value',Number.isFinite(game.playing)?fmt(game.playing)+' playing':'Players unavailable'));
+  visits.append(el('span','game-stat-value',Number.isFinite(game.visits)?fmt(game.visits)+' visits':'Visits unavailable'));
+  meta.append(players,visits);
+  const link=el('a','game-link');link.href=game.placeId?'https://www.roblox.com/games/'+encodeURIComponent(game.placeId):CONFIG.groupUrl;link.target='_blank';link.rel='noopener noreferrer';
+  link.setAttribute('aria-label','Play '+(game.name||'experience')+' on Roblox');
+  const arrow=el('span','game-arrow');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>';
+  link.append(el('span','','Play on Roblox'),arrow);
+  info.append(title,meta,link);card.append(visual,info);fragment.append(card)
+ }
+ root.replaceChildren(fragment)
+}
 let loading=false,lastData=cached('stats');
 const status=document.querySelector('#status');
 let deferredData=null;function applyData(data){if(!data)return;if(arcadeOpen()){deferredData=data;return}stat('visits',data.visits);stat('players',data.players);stat('members',data.members);stat('gamesCount',Array.isArray(data.games)?data.games.length:null);if(Array.isArray(data.games))gamesRender(data.games);else empty('Explore our catalogue','The game catalogue is temporarily unavailable. Discover our experiences on Roblox.');}
