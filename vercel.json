@@ -5,6 +5,9 @@
     },
     "api/team.js": {
       "maxDuration": 30
+    },
+    "api/current-preview.js": {
+      "maxDuration": 30
     }
   },
   "headers": [
