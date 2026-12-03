@@ -248,6 +248,43 @@ html.arcade-open body > :not(.arcade-dialog),html.arcade-open body > :not(.arcad
 html.page-hidden *,html.page-hidden *::before,html.page-hidden *::after{animation-play-state:paused!important}
 .hero.motion-paused .art-logo,.hero.motion-paused .logo-action,html.arcade-open .art-logo,html.arcade-open .logo-action{will-change:auto}
 .arcade-stage{contain:layout paint}
+
+/* Mobile compositing: keep the artwork, avoid continuous full-screen repaints. */
+@media (hover:none) and (pointer:coarse){
+ .nav{background:#101010f5;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .backtop-float{background:#141414f5;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .mobile-drawer::backdrop,.arcade-dialog::backdrop{background:#000e;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .arcade-overlay,.arcade-overlay[data-screen="countdown"]{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .grid-bg{animation:none}
+ .hero-art:before{filter:none}
+ .logo-action .art-logo{filter:drop-shadow(0 10px 15px #0009)}
+ .hero-particles i{box-shadow:0 0 4px #fff5}
+ .hero-in{animation-name:mobileEnter}
+ .hero-art.charged .art-logo{animation-name:mobileLogoBoost}
+ .person:hover,.game:hover,.social:hover{transform:none}
+ .cta:before{animation:none}
+ .arcade-dialog{box-shadow:0 16px 40px #0009}
+ .arcade-stage{box-shadow:none}
+}
+@keyframes mobileEnter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+@keyframes mobileLogoBoost{0%,100%{scale:1}40%{scale:1.08}}
+html.low-power .nav,html.low-power .backtop-float{backdrop-filter:none;-webkit-backdrop-filter:none;background:#101010f5}
+html.low-power .mobile-drawer::backdrop,html.low-power .arcade-dialog::backdrop{background:#000e;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.low-power .arcade-overlay,html.low-power .arcade-overlay[data-screen="countdown"]{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.low-power .grid-bg,html.low-power .orbit-sweep,html.low-power .orbit,html.low-power .hero-particles i,html.low-power .cta:before{animation:none!important}
+html.low-power .hero-particles i{opacity:.35;box-shadow:none}
+html.low-power .hero-art:before{filter:none}
+html.low-power .logo-action .art-logo{filter:drop-shadow(0 10px 15px #0009)}
+html.low-power .logo-action,html.low-power .art-logo{will-change:auto}
+html.low-power .hero-in{animation-name:mobileEnter}
+html.low-power .hero-art.charged .art-logo{animation-name:mobileLogoBoost}
+html.low-power .run-ship-art{filter:none}
+html.low-power .arcade-dialog{box-shadow:0 16px 40px #0009}
+html.low-power .arcade-stage{box-shadow:none}
+html.low-power #teamgrid .avatar-photo{filter:grayscale(1) brightness(1.22) contrast(.96)}
+html.low-power .stats,html.low-power .about-art{box-shadow:0 10px 28px #0006}
+html.low-power .reveal{transition-duration:.3s}
+html.arcade-open.low-power .hero-art,html.arcade-open.low-power .hero-particles{visibility:hidden}
 </style></head><body><div class="scroll-track" aria-hidden="true"></div>
 <header class="nav"><div class="wrap nav-inner"><a class="brand" href="#home" aria-label="Offset home"><img src="assets/offset-logo.png" alt="">offset</a><nav class="nav-links" id="navlinks"><a href="#home">Home</a><a href="#games">Games</a><a href="#about">About</a><a href="#team">Team</a><a href="#community">Community</a></nav><a class="btn small" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join Discord <span class="arr">↗</span></a><button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-drawer" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button></div></header><dialog class="mobile-drawer" id="mobile-drawer" aria-label="Site navigation"><div class="drawer-inner"><div class="drawer-top"><span class="brand">offset<span style="color:#888">.</span></span><button class="drawer-close" type="button" aria-label="Close navigation" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><p class="drawer-label">EXPLORE / OFFSET STUDIO</p><nav class="drawer-links" aria-label="Mobile navigation"><a href="#home" style="--i:0"><small>01</small><strong>Home</strong><span aria-hidden="true">↗</span></a><a href="#games" style="--i:1"><small>02</small><strong>Games</strong><span aria-hidden="true">↗</span></a><a href="#about" style="--i:2"><small>03</small><strong>About</strong><span aria-hidden="true">↗</span></a><a href="#team" style="--i:3"><small>04</small><strong>Team</strong><span aria-hidden="true">↗</span></a><a href="#community" style="--i:4"><small>05</small><strong>Community</strong><span aria-hidden="true">↗</span></a></nav><div class="drawer-bottom"><a class="btn" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join Discord <span class="arr">↗</span></a><p>INDEPENDENT ROBLOX STUDIO / OFFSET</p></div></div></dialog>
 <main><section class="hero" id="home"><div class="grid-bg"></div><div class="hero-particles" aria-hidden="true"></div><div class="wrap hero-inner"><div><h1 class="hero-in">Beyond the<span class="outline">ordinary.</span></h1><p class="hero-in">We create worlds worth exploring. Built by passionate developers, designed for the players who bring them to life.</p><div class="actions hero-in"><a class="btn" href="#games">Explore our games <span class="arr">↘</span></a><a class="btn ghost" href="https://discord.gg/EsRWsm5R7P" target="_blank" rel="noopener noreferrer">Join the community <span class="arr">↗</span></a></div></div><div class="hero-art" id="heroart"><div class="orbit"></div><div class="orbit two"></div><div class="orbit-sweep"></div><button class="logo-action" type="button" aria-label="Open Offset Run mini-game" aria-haspopup="dialog"><img class="art-logo" src="assets/offset-logo.png" alt="" fetchpriority="high" decoding="async"></button><span class="interaction-hint" aria-hidden="true">PLAY</span></div></div><div class="wrap hero-bottom"><a href="#games">↓ &nbsp; SCROLL TO EXPLORE</a></div></section>
@@ -312,6 +349,12 @@ html.page-hidden *,html.page-hidden *::before,html.page-hidden *::after{animatio
 
 </script>
 <script>
+const touchDevice=matchMedia('(hover:none) and (pointer:coarse)').matches;
+const smallDevice=matchMedia('(max-width:850px)').matches;
+const weakHint=(typeof navigator.deviceMemory==='number'&&navigator.deviceMemory<=4)||(typeof navigator.hardwareConcurrency==='number'&&navigator.hardwareConcurrency<=4)||navigator.connection?.saveData===true;
+let lowPower=(touchDevice||smallDevice)&&weakHint;
+function enableLowPower(){if(lowPower&&document.documentElement.classList.contains('low-power'))return;lowPower=true;document.documentElement.classList.add('low-power')}
+if(lowPower)enableLowPower();
 const CONFIG={groupId:244968556,groupUrl:'https://www.roblox.com/communities/244968556/CashCow-Collective#!/about',api:'/api/stats'};
 const ICON='assets/offset-logo.png';
 const team=[['Vyrn','3D Animator','V','Founder · Owner','lovevyrn'],['RIK','VFX Maker · SFX Maker · Programmer','R','Co-owner','rikdevv'],['Zit','Programmer · UI Maker','Z','Co-owner','ZitDex'],['IdkDen','Editor','ID','Team','ZNinja1212']];
@@ -322,7 +365,7 @@ function cached(key){try{return JSON.parse(localStorage.getItem('offset-v9-'+key
 function save(key,value){try{localStorage.setItem('offset-v9-'+key,JSON.stringify(value))}catch{}}
 const savedTeam=cached('team')||{};
 const avatarCards=new Map();
-team.forEach(([name,role,initial,tag,username],i)=>{const card=el(username?'a':'article','person reveal'+(tag?' lead':''));if(username){card.href='https://www.roblox.com/users/profile?username='+encodeURIComponent(username);card.target='_blank';card.rel='noopener noreferrer';card.setAttribute('aria-label','View '+name+' on Roblox (opens in a new tab)');}card.style.transitionDelay=(i%4)*65+'ms';const visual=el('div','person-visual');if(username){const portrait=el('div','avatar-portrait');const fallback=el('span','avatar-fallback');fallback.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>';const img=el('img','avatar-photo');img.alt=name+' — Roblox avatar';img.hidden=true;img.onload=()=>{img.hidden=false;fallback.hidden=true;portrait.title='Roblox avatar';savedTeam[username.toLowerCase()]=img.src;save('team',savedTeam)};img.onerror=()=>{img.hidden=true;fallback.hidden=false;portrait.title='Roblox avatar temporarily unavailable'};portrait.append(fallback,img);visual.append(portrait);avatarCards.set(username.toLowerCase(),img)}else{const portrait=el('div','avatar-portrait');const fallback=el('span','avatar-fallback id-initial',initial);portrait.append(fallback);visual.append(portrait)}if(tag)visual.append(el('span','tag',tag.toUpperCase()));const info=el('div','person-info');info.append(el('h3','',name),el('p','',role));if(username)info.append(el('small','roblox-handle','@'+username));card.append(visual,info);document.querySelector('#teamgrid').append(card)});
+team.forEach(([name,role,initial,tag,username],i)=>{const card=el(username?'a':'article','person reveal'+(tag?' lead':''));if(username){card.href='https://www.roblox.com/users/profile?username='+encodeURIComponent(username);card.target='_blank';card.rel='noopener noreferrer';card.setAttribute('aria-label','View '+name+' on Roblox (opens in a new tab)');}card.style.transitionDelay=(i%4)*65+'ms';const visual=el('div','person-visual');if(username){const portrait=el('div','avatar-portrait');const fallback=el('span','avatar-fallback');fallback.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>';const img=el('img','avatar-photo');img.decoding='async';img.alt=name+' — Roblox avatar';img.hidden=true;img.onload=()=>{img.hidden=false;fallback.hidden=true;portrait.title='Roblox avatar';savedTeam[username.toLowerCase()]=img.src;save('team',savedTeam)};img.onerror=()=>{img.hidden=true;fallback.hidden=false;portrait.title='Roblox avatar temporarily unavailable'};portrait.append(fallback,img);visual.append(portrait);avatarCards.set(username.toLowerCase(),img)}else{const portrait=el('div','avatar-portrait');const fallback=el('span','avatar-fallback id-initial',initial);portrait.append(fallback);visual.append(portrait)}if(tag)visual.append(el('span','tag',tag.toUpperCase()));const info=el('div','person-info');info.append(el('h3','',name),el('p','',role));if(username)info.append(el('small','roblox-handle','@'+username));card.append(visual,info);document.querySelector('#teamgrid').append(card)});
 async function apiJSON(path){const r=await fetch(path,{signal:AbortSignal.timeout(28000),credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 function linkProfile(username,userId){const card=avatarCards.get(username)?.closest('a.person');if(card&&Number.isSafeInteger(userId)&&userId>0)card.href='https://www.roblox.com/users/'+userId+'/profile';}
 function showAvatar(username,url){const img=avatarCards.get(username);if(!img||!OffsetRoblox.cdn(url)&&!/^data:image\/png;base64,/.test(url||''))return false;if(img.getAttribute('src')===url&&!img.hidden)return true;img.src=url;return true}
@@ -333,27 +376,28 @@ async function loadAvatars(){if(loadingTeam)return;loadingTeam=true;
  if(/^https?:$/.test(location.protocol)){try{const data=await apiJSON('/api/team');missing=missing.filter(n=>{linkProfile(n,data.avatars?.[n]?.userId);return !showAvatar(n,data.avatars?.[n]?.image)});}catch{}}
  if(missing.length){try{const data=await OffsetRoblox.client().team(missing);for(const n of missing){linkProfile(n,data.avatars?.[n]?.userId);showAvatar(n,data.avatars?.[n]?.image);}}catch{}}
  }finally{loadingTeam=false;for(const [n,img] of avatarCards)if(img.hidden)img.parentElement.title='Roblox avatar temporarily unavailable — retrying automatically';}}
-loadAvatars();setInterval(()=>{if(!document.hidden&&!document.querySelector('#offset-arcade').open)loadAvatars()},300000);
+let teamRequested=false;function requestTeam(){teamRequested=true;loadAvatars()}if(touchDevice||smallDevice){const teamObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){teamObserver.disconnect();requestTeam()}},{rootMargin:'500px'});teamObserver.observe(document.querySelector('#team'))}else requestTeam();setInterval(()=>{if(teamRequested&&!document.hidden&&!document.querySelector('#offset-arcade').open)loadAvatars()},300000);
 
 social.forEach(([name,sub,url,path])=>{const a=el('a','social reveal');a.href=name==='YouTube'?'https://www.youtube.com/@offsetroblox':url;a.target=name==='YouTube'?'_self':'_blank';a.rel='noopener noreferrer';const top=el('div','social-top');top.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg><span class="arr">↗</span>';const bottom=el('div');bottom.append(el('h3','',name),el('small','',sub));a.append(top,bottom);document.querySelector('#socialgrid').append(a)});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const arcadeDialog=document.querySelector('#offset-arcade'),arcadeOpen=()=>arcadeDialog.open;
 const motionObserver=new IntersectionObserver(entries=>{for(const entry of entries)entry.target.classList.toggle('motion-paused',!entry.isIntersecting)},{rootMargin:'80px'});document.querySelectorAll('.hero,main>.section').forEach(section=>motionObserver.observe(section));document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('page-hidden',document.hidden));
-const particles=document.querySelector('.hero-particles');for(let i=0;i<32;i++){const p=el('i');p.style.cssText='--x:'+((i*37+13)%100)+'%;--y:'+((i*61+7)%100)+'%;--size:'+(i%6===0?3:2)+'px;--duration:'+(5+i%7)+'s;--delay:-'+(i%9)+'s';particles.append(p)}
-if(!reduced&&matchMedia('(pointer:fine)').matches){let hoverFrame=0,hoverPointer=null;document.addEventListener('pointermove',e=>{if(arcadeOpen()||document.hidden)return;const card=e.target.closest?.('.person,.game,.social');if(!card)return;hoverPointer={card,x:e.clientX,y:e.clientY};if(!hoverFrame)hoverFrame=requestAnimationFrame(()=>{hoverFrame=0;if(!hoverPointer||arcadeOpen())return;const {card,x,y}=hoverPointer,b=card.getBoundingClientRect();card.style.setProperty('--mx',Math.round(x-b.left)+'px');card.style.setProperty('--my',Math.round(y-b.top)+'px')})},{passive:true})}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(n=>io.observe(n));
+const particles=document.querySelector('.hero-particles');for(let i=0;i<(lowPower?12:touchDevice?18:32);i++){const p=el('i');p.style.cssText='--x:'+((i*37+13)%100)+'%;--y:'+((i*61+7)%100)+'%;--size:'+(i%6===0?3:2)+'px;--duration:'+(5+i%7)+'s;--delay:-'+(i%9)+'s';particles.append(p)}
+if(!reduced&&!touchDevice&&!lowPower&&matchMedia('(pointer:fine)').matches){let hoverFrame=0,hoverPointer=null;document.addEventListener('pointermove',e=>{if(arcadeOpen()||document.hidden)return;const card=e.target.closest?.('.person,.game,.social');if(!card)return;hoverPointer={card,x:e.clientX,y:e.clientY};if(!hoverFrame)hoverFrame=requestAnimationFrame(()=>{hoverFrame=0;if(!hoverPointer||arcadeOpen())return;const {card,x,y}=hoverPointer,b=card.getBoundingClientRect();card.style.setProperty('--mx',Math.round(x-b.left)+'px');card.style.setProperty('--my',Math.round(y-b.top)+'px')})},{passive:true})}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(n=>io.observe(n));
 const nav=document.querySelector('#navlinks'), menu=document.querySelector('#menu'), drawer=document.querySelector('#mobile-drawer'), mobileQuery=matchMedia('(max-width:850px)');let previousOverflow='';function closeDrawer(){if(drawer.open)drawer.close()}menu.addEventListener('click',()=>{if(drawer.open)return;previousOverflow=document.body.style.overflow;drawer.showModal();document.body.style.overflow='hidden';menu.setAttribute('aria-expanded','true')});drawer.querySelector('.drawer-close').addEventListener('click',closeDrawer);drawer.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;menu.setAttribute('aria-expanded','false')});drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeDrawer));mobileQuery.addEventListener('change',e=>{if(!e.matches)closeDrawer()});const navItems=[...nav.querySelectorAll('a'),...drawer.querySelectorAll('.drawer-links a')];const pageNames={home:'Home',games:'Games',about:'About',team:'Team',community:'Community'};const pageSections=[...document.querySelectorAll('main section')].filter(s=>Object.hasOwn(pageNames,s.id));let currentPageId='';function setCurrentPage(id){if(!Object.hasOwn(pageNames,id)||currentPageId===id)return;currentPageId=id;document.title='Offset - '+pageNames[id];navItems.forEach(a=>{const active=a.hash==='#'+id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}function updateCurrentPage(){const line=window.innerHeight*.35;let current=pageSections[0];for(const section of pageSections){if(section.getBoundingClientRect().top<=line)current=section;else break}if(window.scrollY>0&&window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2)current=pageSections[pageSections.length-1];if(current)setCurrentPage(current.id)}let pageFrame=0;function schedulePageUpdate(){if(pageFrame||arcadeOpen())return;pageFrame=requestAnimationFrame(()=>{pageFrame=0;updateCurrentPage()})}setCurrentPage(Object.hasOwn(pageNames,location.hash.slice(1))?location.hash.slice(1):'home');window.addEventListener('scroll',schedulePageUpdate,{passive:true});window.addEventListener('resize',schedulePageUpdate);window.addEventListener('hashchange',()=>{setCurrentPage(location.hash.slice(1));schedulePageUpdate()});window.addEventListener('load',schedulePageUpdate,{once:true});schedulePageUpdate();
 const art=document.querySelector('#heroart');document.querySelector('#year').textContent=new Date().getFullYear();
 const logoAction=document.querySelector('.logo-action');let logoTimer;logoAction.addEventListener('click',()=>{art.classList.remove('charged');void art.offsetWidth;art.classList.add('charged');clearTimeout(logoTimer);logoTimer=setTimeout(()=>art.classList.remove('charged'),1000)});
 const hero=document.querySelector('.hero');
+if((touchDevice||smallDevice)&&!lowPower&&!reduced){let start=0,prev=0,frames=0,slow=0;function probe(now){if(document.hidden||arcadeOpen())return;if(!start)start=now;if(prev){frames++;if(now-prev>28)slow++}prev=now;if(now-start<1600){requestAnimationFrame(probe);return}if(frames>=12&&slow/frames>.55)enableLowPower()}window.addEventListener('load',()=>requestAnimationFrame(probe),{once:true})}
 const finePointer=matchMedia('(pointer:fine)');
-if(!reduced&&finePointer.matches){
+if(!reduced&&!touchDevice&&!lowPower&&finePointer.matches){
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
  let pointer=null, frame=0, visible=true, previous=0;
  const current={rx:0,ry:0,tx:0,ty:0,hx:0,hy:0};
  let ready=false;
  function tick(now){
   frame=0;
-  if(!visible||document.hidden||arcadeOpen()){previous=0;return;}
+  if(!visible||document.hidden||arcadeOpen()||lowPower){previous=0;return;}
   const h=hero.getBoundingClientRect(), a=art.getBoundingClientRect();
   const dt=previous?Math.min(50,now-previous):16.7;previous=now;
   const ease=1-Math.exp(-dt/105);
@@ -373,7 +417,7 @@ if(!reduced&&finePointer.matches){
   hero.style.setProperty('--hy',current.hy.toFixed(2)+'px');
   if(moving)frame=requestAnimationFrame(tick);else previous=0;
  }
- function wake(){if(visible&&!document.hidden&&!arcadeOpen()&&!frame)frame=requestAnimationFrame(tick)}
+ function wake(){if(visible&&!document.hidden&&!arcadeOpen()&&!lowPower&&!frame)frame=requestAnimationFrame(tick)}
  window.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||arcadeOpen())return;pointer={x:e.clientX,y:e.clientY};wake()},{passive:true});
  window.addEventListener('scroll',wake,{passive:true});window.addEventListener('resize',wake,{passive:true});
  document.addEventListener('visibilitychange',wake);arcadeDialog.addEventListener('close',()=>{pointer=null;wake()});
@@ -407,6 +451,10 @@ document.querySelector('#refresh').onclick=()=>{refresh();loadAvatars()};refresh
  const secondary=document.querySelector('#arcade-secondary'),secondaryLabel=document.querySelector('#arcade-secondary-label'),startLabel=document.querySelector('#arcade-start-label'),exit=document.querySelector('#arcade-exit'),actions=document.querySelector('#arcade-actions'),guide=document.querySelector('#arcade-guide'),result=document.querySelector('#arcade-result'),finalScore=document.querySelector('#run-final'),finalBest=document.querySelector('#run-best'),pauseLabel=document.querySelector('#arcade-pause-label');
  let countStart=0;
  const W=600,H=420,PY=H-47,PR=13;
+ let renderScale=1,lastPaint=0,sampleFrames=0,slowFrames=0,sampleStart=0,inputRect=null;
+ function setRenderScale(scale){if(renderScale===scale)return;renderScale=scale;canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx?.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);inputRect=null}
+ function configureGraphics(){setRenderScale(lowPower?.65:touchDevice?.8:1);lastPaint=0;sampleFrames=slowFrames=sampleStart=0}
+ function samplePerformance(now,delta){if(lowPower||!(touchDevice||smallDevice)||!delta)return;if(!sampleStart)sampleStart=now;sampleFrames++;if(delta>26)slowFrames++;if(now-sampleStart>=1800){if(sampleFrames>=12&&slowFrames/sampleFrames>.45){enableLowPower();setRenderScale(.65);lastPaint=0}sampleStart=now;sampleFrames=slowFrames=0}}
  const powerBar=document.querySelector('#arcade-power'),powerName=document.querySelector('#power-name'),powerIcon=document.querySelector('#power-icon'),powerFill=document.querySelector('#power-fill'),powerTime=document.querySelector('#power-time');
  const weapons={twin:{name:'TWIN SHOT',icon:'Ⅱ',duration:9,rate:.16,shots:[[-8,0],[8,0]]},spread:{name:'TRIPLE SPREAD',icon:'Ⅲ',duration:8,rate:.18,shots:[[-8,-135],[0,0],[8,135]]},rapid:{name:'OVERDRIVE',icon:'↟',duration:7,rate:.075,shots:[[0,0]]}};
  let power=null,powerUntil=0,nextPower=5,lastPower=null,popups=[];
@@ -421,29 +469,30 @@ document.querySelector('#refresh').onclick=()=>{refresh();loadAvatars()};refresh
  const format=n=>String(Math.floor(n)).padStart(5,'0');
  let shownScore=-1,shownBest=-1;function hud(){if(shownScore!==score){shownScore=score;scoreNode.textContent=format(score)}if(shownBest!==best){shownBest=best;bestNode.textContent=format(best)}powerHUD()}
  function persist(){if(score>best){best=score;try{localStorage.setItem('offset-run-best',String(best))}catch{}hud()}}
- function stop(){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;keys.clear();drag=null}
+ function stop(){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;lastPaint=0;sampleStart=sampleFrames=slowFrames=0;keys.clear();drag=null;inputRect=null}
  function setPause(label){pauseLabel.textContent=label;pause.setAttribute('aria-label',label==='PAUSE'?'Pause game':'Resume game')}
  function panel(k,title,body,label){overlay.dataset.screen=state;mode.textContent=k;message.textContent=title;description.textContent=body;startLabel.textContent=label;overlay.hidden=false;guide.hidden=state!=='guide';result.hidden=state!=='over';actions.hidden=state==='countdown';secondary.hidden=state==='guide';exit.hidden=state==='guide';secondaryLabel.textContent=state==='paused'?'RESTART':'HOW TO PLAY';if(state==='over'){finalScore.textContent=format(score);finalBest.textContent=format(best)}}
  function menu(){state='idle';panel('OFFSET ARCADE','OFFSET RUN.','Dodge. Shoot. Survive.','PLAY');pause.disabled=true;setPause('PAUSE')}
  function showGuide(){state='guide';panel('FLIGHT MANUAL','How to play','Your mission is to survive.','BACK');start.focus({preventScroll:true})}
 
- function reset(){stop();elapsed=0;nextSpawn=.45;nextGem=1.8;score=0;bonus=0;x=target=W/2;items=[];bullets=[];nextShot=0;sparks=[];power=null;powerUntil=0;nextPower=5;lastPower=null;popups=[];hud();draw()}
+ function reset(){stop();configureGraphics();elapsed=0;nextSpawn=.45;nextGem=1.8;score=0;bonus=0;x=target=W/2;items=[];bullets=[];nextShot=0;sparks=[];power=null;powerUntil=0;nextPower=5;lastPower=null;popups=[];hud();draw()}
  function open(){if(dialog.open)return;oldOverflow=document.body.style.overflow;document.documentElement.classList.add('arcade-open');dialog.showModal();document.body.style.overflow='hidden';reset();menu();start.focus({preventScroll:true})}
- function run(){state='running';overlay.hidden=true;pause.disabled=false;setPause('PAUSE');live.textContent='Game started';canvas.focus({preventScroll:true});frame=requestAnimationFrame(loop)}
+ function run(){state='running';overlay.hidden=true;inputRect=null;pause.disabled=false;setPause('PAUSE');live.textContent='Game started';canvas.focus({preventScroll:true});frame=requestAnimationFrame(loop)}
  function countdown(now){frame=0;if(!dialog.open||state!=='countdown')return;if(!countStart)countStart=now;const t=now-countStart;if(t>=3250){run();return}const label=t>=3000?'GO!':String(3-Math.floor(t/1000));if(message.textContent!==label)message.textContent=label;frame=requestAnimationFrame(countdown)}
  function begin(){if(state==='guide'){menu();start.focus();return}if(!ctx){panel('UNAVAILABLE','Arcade unavailable','Your browser does not support the canvas game.','RETRY');return}if(state==='paused'){run();return}reset();state='countdown';countStart=0;panel('GET READY','3','Prepare for launch','PLAY');pause.disabled=true;setPause('PAUSE');live.textContent='Countdown started';frame=requestAnimationFrame(countdown)}
  function restart(){state='idle';begin()}
 
  function suspend(){if(state==='countdown'){stop();menu();return}if(state!=='running')return;stop();state='paused';setPause('RESUME');panel('RUN PAUSED','PAUSED.','Your current score: '+format(score),'RESUME');start.focus({preventScroll:true})}
  function finish(){stop();state='over';const record=score>best;persist();pause.disabled=true;setPause('PAUSE');draw();panel(record?'NEW PERSONAL BEST':'RUN COMPLETE',record?'NEW RECORD!':'GAME OVER.','Ready for another run?','PLAY AGAIN');secondary.hidden=true;live.textContent='Game over. Score '+score+'. Personal best '+best+'.';start.focus({preventScroll:true})}
- function rockHit(o){return Math.hypot(x-o.x,PY-o.y)<PR+o.r*.83}
+ function rockHit(o){const dx=x-o.x,dy=PY-o.y,r=PR+o.r*.83;return dx*dx+dy*dy<r*r}
  function spawn(){const big=elapsed>12&&Math.random()<Math.min(.38,.16+elapsed*.002);const r=big?30+Math.random()*10:17+Math.random()*9;const hp=big?3:1;items.push({type:'rock',x:r+12+Math.random()*(W-2*r-24),y:-r,r,h:2*r,speed:Math.min(300,95+elapsed*4.5)+Math.random()*35,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*2,vx:(Math.random()-.5)*48,hp,maxHp:hp,shape:Array.from({length:10},()=>.78+Math.random()*.22),flash:0});}
  function fire(){const w=activePower();for(const [offset,vx] of w?w.shots:[[0,0]]){const px=x+offset;bullets.push({x:px,oldX:px,y:PY-18,oldY:PY-18,vx,boost:!!w})}}
  function bulletHit(b,o){const dx=b.x-b.oldX,dy=b.y-b.oldY,t=clamp(((o.x-b.oldX)*dx+(o.y-b.oldY)*dy)/(dx*dx+dy*dy||1),0,1);return (b.oldX+dx*t-o.x)**2+(b.oldY+dy*t-o.y)**2<(o.r*.85+3)**2}
 
  function gem(){items.push({type:'gem',x:30+Math.random()*(W-60),y:-18,w:18,h:18,speed:Math.min(270,110+elapsed*4)});}
- function burst(px,py,large=false){if(reduced)return;const n=large?22:8;for(let i=0;i<n;i++){let a=i*Math.PI*2/n, speed=(large?75:35)+Math.random()*(large?120:55);sparks.push({x:px,y:py,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,t:.4,size:large?2+Math.random()*3:2})}}
- function loop(now){frame=0;if(state!=='running'||!dialog.open)return;const dt=previous?Math.min(.034,(now-previous)/1000):0;previous=now;elapsed+=dt;
+ function burst(px,py,large=false){if(reduced)return;const n=lowPower?(large?12:5):(large?22:8);for(let i=0;i<n;i++){let a=i*Math.PI*2/n, speed=(large?75:35)+Math.random()*(large?120:55);sparks.push({x:px,y:py,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,t:.4,size:large?2+Math.random()*3:2})}}
+ function loop(now){frame=0;if(state!=='running'||!dialog.open)return;const delta=previous?now-previous:0;samplePerformance(now,delta);previous=now;let remaining=Math.min(.1,delta/1000);do{const dt=Math.min(.034,remaining);remaining-=dt;if(!simulate(dt))return}while(remaining>.0001);if(!lowPower||!lastPaint||now-lastPaint>=30){hud();draw();lastPaint=now}frame=requestAnimationFrame(loop)}
+ function simulate(dt){elapsed+=dt;
   const dir=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0);if(dir)target=clamp(target+dir*350*dt,PR+9,W-PR-9);
   x+=(target-x)*(1-Math.exp(-dt*20));
   if(elapsed>=nextSpawn){spawn();nextSpawn=elapsed+Math.max(.25,.68-elapsed*.009)}
@@ -456,10 +505,10 @@ document.querySelector('#refresh').onclick=()=>{refresh();loadAvatars()};refresh
   for(const b of bullets){b.oldX=b.x;b.oldY=b.y;b.x+=b.vx*dt;b.y-=530*dt;for(const o of items){if(o.type!=='rock'||o.got||Math.abs(o.x-b.x)>o.r+Math.abs(b.x-b.oldX)+3||Math.abs(o.y-b.y)>o.r+Math.abs(b.y-b.oldY)+3||!bulletHit(b,o))continue;b.dead=true;o.hp--;o.flash=.09;if(o.hp<=0){o.got=true;bonus+=o.maxHp===3?60:25;burst(o.x,o.y,true);popups.push({x:o.x,y:o.y,text:o.maxHp===3?'+60':'+25',t:1.2})}else burst(b.x,o.y+o.r*.5);break}}
   bullets=bullets.filter(b=>!b.dead&&b.y>-20&&b.x>-20&&b.x<W+20);
   score=Math.floor(elapsed*12)+bonus;
-  for(const o of items){if(o.got)continue;if(o.type==='rock'&&rockHit(o)){burst(x,PY,true);hud();finish();return}if(o.type==='gem'&&Math.hypot(x-o.x,PY-o.y)<PR+13){o.got=true;bonus+=50;score=Math.floor(elapsed*12)+bonus;burst(o.x,o.y);popups.push({x:o.x,y:o.y,text:'+50',t:1.2})}else if(o.type==='power'&&Math.hypot(x-o.x,PY-o.y)<PR+20){o.got=true;activatePower(o)}}
+  for(const o of items){if(o.got)continue;if(o.type==='rock'&&rockHit(o)){burst(x,PY,true);hud();finish();return false}if(o.type==='gem'&&Math.hypot(x-o.x,PY-o.y)<PR+13){o.got=true;bonus+=50;score=Math.floor(elapsed*12)+bonus;burst(o.x,o.y);popups.push({x:o.x,y:o.y,text:'+50',t:1.2})}else if(o.type==='power'&&Math.hypot(x-o.x,PY-o.y)<PR+20){o.got=true;activatePower(o)}}
   items=items.filter(o=>!o.got&&o.y<H+o.h);
   for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}sparks=sparks.filter(p=>p.t>0);for(const p of popups){p.y-=22*dt;p.t-=dt}popups=popups.filter(p=>p.t>0);
-  hud();draw();frame=requestAnimationFrame(loop)
+  return true;
  }
  // Cache static layers and sprites; retain original shapes, gradients and glow.
  let backdrop=null;const spriteCache=new Map();
@@ -485,8 +534,9 @@ document.querySelector('#refresh').onclick=()=>{refresh();loadAvatars()};refresh
   ctx.save();ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillStyle='#fff';for(const p of popups){ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillText(p.text,clamp(p.x,70,W-70),p.y-16)}ctx.restore();
   if(activePower()){ctx.strokeStyle='#ffffff80';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,PY,22,0,Math.PI*2);ctx.stroke()}paintSprite(shipSprite(),x,PY);
  }
- function pointer(e){const b=canvas.getBoundingClientRect();const scale=Math.min(b.width/W,b.height/H);const left=b.left+(b.width-W*scale)/2;target=clamp((e.clientX-left)/scale,PR+9,W-PR-9)}
- canvas.addEventListener('pointerdown',e=>{if(state!=='running')return;drag=e.pointerId;canvas.setPointerCapture?.(e.pointerId);pointer(e)});
+ function pointer(e){const b=inputRect||(inputRect=canvas.getBoundingClientRect());const scale=Math.min(b.width/W,b.height/H);const left=b.left+(b.width-W*scale)/2;target=clamp((e.clientX-left)/scale,PR+9,W-PR-9)}
+ window.addEventListener('resize',()=>{inputRect=null},{passive:true});dialog.addEventListener('scroll',()=>{inputRect=null},{passive:true});if(typeof ResizeObserver==='function')new ResizeObserver(()=>{inputRect=null}).observe(canvas);
+ canvas.addEventListener('pointerdown',e=>{if(state!=='running')return;inputRect=null;drag=e.pointerId;canvas.setPointerCapture?.(e.pointerId);pointer(e)});
  canvas.addEventListener('pointermove',e=>{if(state==='running'&&(e.pointerType==='mouse'||drag===e.pointerId))pointer(e)});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{drag=null});
  dialog.addEventListener('keydown',e=>{if(state!=='running')return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowLeft','ArrowRight','a','d'].includes(key)){e.preventDefault();keys.add(key)}else if(key==='p'){e.preventDefault();suspend()}});
