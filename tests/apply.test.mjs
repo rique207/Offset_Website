@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { submitApplication } from '../public/apply.js';
 
-const fields = { player:'Test123', reason:'Example', scenario:'Example' };
+const fields = { player:'Test123', discord:'@test.user', period:'Evening', reason:'Motivation', strength:'Experience', scenario:'Solution' };
 
 test('staff form accepts confirmed responses and sends only application fields', async () => {
   for (const success of [true, 'true']) {
@@ -16,7 +16,10 @@ test('staff form accepts confirmed responses and sends only application fields',
       assert.deepEqual(JSON.parse(opts.body), {
         _subject: 'Offset Staff Application - Test123',
         'Roblox username': fields.player,
-        'Motivation and experience': fields.reason,
+        'Discord username': 'test.user',
+        'Most active (local time)': fields.period,
+        'Motivation': fields.reason,
+        'What sets me apart': fields.strength,
         'Conflict resolution': fields.scenario
       });
       return Response.json({success});
@@ -41,7 +44,19 @@ test('staff form distinguishes activation, rejection and service failures', asyn
 });
 
 test('invalid answers never leave the browser', async () => {
-  for (const invalid of [{player:'a b'}, {reason:'  '}, {scenario:'a'.repeat(351)}]) {
+  for (const invalid of [{player:'a b'}, {discord:undefined}, {player:undefined}, {discord:''}, {discord:'@a b'}, {strength:'  '}, {period:'unknown'}, {reason:'  '}, {scenario:'a'.repeat(351)}]) {
     assert.equal(await submitApplication({...fields,...invalid}, () => assert.fail()), 'fields');
+  }
+});
+
+test('each local activity period is included in the application', async () => {
+  for (const period of ['Late night', 'Morning', 'Afternoon', 'Evening']) {
+    const code = await submitApplication({...fields, period, discord:'example.user'}, async (_, opts) => {
+      const body = JSON.parse(opts.body);
+      assert.equal(body['Most active (local time)'], period);
+      assert.equal(body['Discord username'], 'example.user');
+      return Response.json({success:true});
+    });
+    assert.equal(code, null);
   }
 });

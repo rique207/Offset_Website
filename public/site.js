@@ -227,11 +227,28 @@ roster();
 dashboard();
 
 const application = $('#application');
-application.addEventListener('input', ({target}) => target.setCustomValidity(''));
+const submissionStatus = application.querySelector('output');
+function countAnswer(field) {
+  field.nextElementSibling.textContent = field.value.length + ' / ' + field.maxLength;
+  field.classList.toggle('near-limit', field.value.length >= field.maxLength - 30);
+}
+application.addEventListener('input', ({target}) => {
+  target.setCustomValidity('');
+  submissionStatus.textContent = '';
+  if (target.matches('textarea')) countAnswer(target);
+});
+application.addEventListener('reset', () => requestAnimationFrame(() => {
+  application.querySelectorAll('textarea').forEach(countAnswer);
+}));
 application.addEventListener('submit', async event => {
   event.preventDefault();
-  const { player, reason, scenario } = application.elements;
-  for (const field of [reason, scenario]) {
+  const { player, discord, period, reason, strength, scenario } = application.elements;
+  if (!/^@?[a-zA-Z0-9_.]{2,32}$/.test(discord.value.trim())) {
+    discord.setCustomValidity('Enter your Discord username, with or without @. Use letters, numbers, periods or underscores.');
+    discord.reportValidity();
+    return;
+  }
+  for (const field of [reason, strength, scenario]) {
     if (!field.value.trim()) {
       field.setCustomValidity('Please write a response.');
       field.reportValidity();
@@ -239,23 +256,27 @@ application.addEventListener('submit', async event => {
     }
   }
   const button = application.querySelector('button');
-  const status = application.querySelector('output');
+  const status = submissionStatus;
+  const availability = application.querySelector('fieldset');
   if (button.disabled || application.elements._honey.value) return;
   button.disabled = true;
-  button.textContent = 'Submitting…';
+  button.querySelector('span').textContent = 'Submitting…';
   status.textContent = '';
   status.removeAttribute('data-error');
-  const fields = [player, reason, scenario];
+  const fields = [player, discord, reason, strength, scenario];
+  const periodValue = period.value;
+  availability.disabled = true;
   fields.forEach(field => field.readOnly = true);
   try {
     const { submitApplication } = await import('./apply.js');
     const code = await submitApplication({
-      player: player.value, reason: reason.value.trim(), scenario: scenario.value.trim()
+      player: player.value, discord: discord.value.trim(), period: periodValue,
+      reason: reason.value, strength: strength.value, scenario: scenario.value
     });
     if (code) {
       const messages = {
         activation: 'Offset needs to activate this form before it can receive applications.',
-        fields: 'Check your Roblox username and both answers.',
+        fields: 'Check both usernames, your activity period and your answers.',
         rate_limit: 'Too many applications were submitted recently. Please wait before trying again.',
         provider_blocked: 'The email service blocked this request.',
         provider_rejected: 'The email service declined this application.',
@@ -276,6 +297,7 @@ application.addEventListener('submit', async event => {
   } finally {
     fields.forEach(field => field.readOnly = false);
     button.disabled = false;
-    button.textContent = 'Submit application';
+    availability.disabled = false;
+    button.querySelector('span').textContent = 'Submit application';
   }
 });

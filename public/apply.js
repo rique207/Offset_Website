@@ -1,7 +1,10 @@
 // FormSubmit accepts AJAX directly from the page. Never retry a POST automatically.
-export async function submitApplication({player, reason, scenario}, send = fetch) {
-  if (!/^[A-Za-z0-9_]{3,20}$/.test(player) ||
-      ![reason, scenario].every(text => text.trim() && text.length <= 350)) return 'fields';
+export async function submitApplication({player, discord, period, reason, strength, scenario}, send = fetch) {
+  if (typeof player !== 'string' || typeof discord !== 'string' ||
+      !/^[A-Za-z0-9_]{3,20}$/.test(player) ||
+      !/^@?[a-zA-Z0-9_.]{2,32}$/.test(discord) ||
+      !['Late night', 'Morning', 'Afternoon', 'Evening'].includes(period) ||
+      ![reason, strength, scenario].every(text => typeof text === 'string' && text.trim() && text.length <= 350)) return 'fields';
 
   const response = await send('https://formsubmit.co/ajax/offset.roblox@gmail.com', {
     method: 'POST',
@@ -12,7 +15,10 @@ export async function submitApplication({player, reason, scenario}, send = fetch
     body: JSON.stringify({
       _subject: 'Offset Staff Application - ' + player,
       'Roblox username': player,
-      'Motivation and experience': reason.trim(),
+      'Discord username': discord.replace(/^@/, ''),
+      'Most active (local time)': period,
+      'Motivation': reason.trim(),
+      'What sets me apart': strength.trim(),
       'Conflict resolution': scenario.trim()
     })
   });
