@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Offset Studio | Roblox games</title>
+  <title>Offset - Home</title>
   <meta name="theme-color" content="#080808">
   <meta name="description" content="Offset is an independent Roblox studio. Our games, meet the people who make them and join our community.">
   <meta property="og:type" content="website">
@@ -51,6 +51,7 @@
         <a href="#about">About</a>
         <a href="#team">Team</a>
         <a href="#community">Community</a>
+        <a href="#apply">Staff Apply</a>
       </nav>
       <div class="utilities">
         <a class="button discord" href="https://discord.com/invite/xj4cC2yajq" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>Join Discord <svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></a>
@@ -254,27 +255,44 @@
           <p>For a chat, try Discord. For new games, follow our Roblox group.</p>
         </div>
         <div class="networks">
-          <a class="social" href="https://discord.com/invite/xj4cC2yajq" target="_blank" rel="noopener noreferrer">
+          <a class="social" data-platform="discord" href="https://discord.com/invite/xj4cC2yajq" target="_blank" rel="noopener noreferrer">
             <span class="social-icon"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg><span class="round"><svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></span></span>
             <strong>Discord</strong><span>Join Discord</span>
           </a>
-          <a class="social" href="https://www.youtube.com/@offsetroblox" target="_blank" rel="noopener noreferrer">
+          <a class="social" data-platform="youtube" href="https://www.youtube.com/@offsetroblox" target="_blank" rel="noopener noreferrer">
             <span class="social-icon"><svg class="icon" aria-hidden="true"><use href="#i-youtube"/></svg><span class="round"><svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></span></span>
             <strong>YouTube</strong><span>@offsetroblox</span>
           </a>
-          <a class="social" href="https://x.com/offsetroblox" target="_blank" rel="noopener noreferrer">
+          <a class="social" data-platform="x" href="https://x.com/offsetroblox" target="_blank" rel="noopener noreferrer">
             <span class="social-icon"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="round"><svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></span></span>
             <strong>X / Twitter</strong><span>@offsetroblox</span>
           </a>
-          <a class="social" href="https://www.roblox.com/communities/244968556/Offset-Collective#!/about" target="_blank" rel="noopener noreferrer">
+          <a class="social" data-platform="roblox" href="https://www.roblox.com/communities/244968556/Offset-Collective#!/about" target="_blank" rel="noopener noreferrer">
             <span class="social-icon"><svg class="icon" aria-hidden="true"><use href="#i-roblox"/></svg><span class="round"><svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></span></span>
             <strong>Roblox</strong><span>Official Roblox group</span>
           </a>
         </div>
-        <div class="invitation">
-          <div><h3>What are you playing?</h3><p>Tell us which Roblox game you keep coming back to and why.</p></div>
-          <a class="button" href="https://discord.com/invite/xj4cC2yajq" target="_blank" rel="noopener noreferrer">Join Discord <svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></a>
+      </div>
+    </section>
+
+    <section class="section" id="apply" aria-labelledby="apply-title">
+      <div class="wrap recruitment">
+        <div>
+          <p class="label">05 / Staff applications</p>
+          <h2 id="apply-title">Join the team.</h2>
+          <p>Want to help out at Offset? Tell us what you’d like to do and how you’d handle a tricky moment in the community.</p>
+          <p>Use your Roblox name. Please leave out your real name, age and other personal details.</p>
         </div>
+        <form id="application" autocomplete="off">
+          <label>Roblox username<input required name="player" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" placeholder="Your username" autocapitalize="off" spellcheck="false"></label>
+          <label>Why would you like to join?<textarea name="reason" required maxlength="350" rows="3" placeholder="What would you bring to the team?"></textarea></label>
+          <label>Two players start arguing in chat. What do you do?<textarea name="scenario" required maxlength="350" rows="3" placeholder="Walk us through your first steps."></textarea></label>
+          <p>Review and send your application to <strong>offset.roblox@gmail.com</strong> in your email app.</p>
+          <div class="apply-actions">
+            <button type="submit" class="button">Open email app ↗</button>
+            <button type="submit" class="button secondary" value="gmail">Use Gmail ↗</button>
+          </div>
+        </form>
       </div>
     </section>
   </main>

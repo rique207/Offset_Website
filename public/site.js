@@ -61,6 +61,7 @@ function navigation() {
     back.hidden = !matchMedia('(max-width: 47rem)').matches && scrollY < innerHeight * .66;
     if (index === current) return;
     current = index;
+    document.title = 'Offset - ' + links[index].textContent.trim();
     links.forEach((link, i) => i === index ? link.setAttribute('aria-current','location') : link.removeAttribute('aria-current'));
   }
   const schedule = () => {
@@ -212,3 +213,30 @@ function dashboard() {
 navigation();
 roster();
 dashboard();
+
+const application = $('#application');
+application.addEventListener('input', ({target}) => target.setCustomValidity(''));
+application.addEventListener('submit', event => {
+  event.preventDefault();
+  const { player, reason, scenario } = application.elements;
+  for (const field of [reason, scenario]) {
+    if (!field.value.trim()) {
+      field.setCustomValidity('Please write a response.');
+      field.reportValidity();
+      return;
+    }
+  }
+  const to = 'offset.roblox@gmail.com';
+  const subject = 'Offset Staff Application - ' + player.value;
+  const body = [
+    'Roblox username: ' + player.value,
+    'Why I want to join:\r\n' + reason.value.trim(),
+    'How I would handle an argument in chat:\r\n' + scenario.value.trim()
+  ].join('\r\n\r\n');
+  if (event.submitter?.value === 'gmail') {
+    const params = new URLSearchParams({ view: 'cm', fs: '1', to, su: subject, body });
+    window.open('https://mail.google.com/mail/?' + params, '_blank', 'noopener,noreferrer');
+  } else {
+    location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+});
