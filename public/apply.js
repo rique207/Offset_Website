@@ -27,8 +27,21 @@ export function ageOn(birthdate, today = localDate()) {
   return currentYear - year - Number(birthdayAhead);
 }
 
+export function validPortfolio(value) {
+  if (typeof value !== 'string' || value.length > 2048 || !/^https?:\/\/[^\s/]/i.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return !!url.hostname && !url.username && !url.password && !/\s/.test(value);
+  } catch {
+    return false;
+  }
+}
+
 // FormSubmit accepts AJAX directly from the page. Never retry a POST automatically.
-export async function submitApplication({player, discord, birthdate, period, reason, strength, scenario, country, timezone}, send = fetch, today = localDate()) {
+export async function submitApplication({position, portfolio, player, discord, birthdate, period, reason, strength, scenario, project, country, timezone}, send = fetch, today = localDate()) {
+  if (!['Staff','Developer'].includes(position)) return 'position';
+  const developer = position === 'Developer';
+  if (developer && !validPortfolio(portfolio)) return 'portfolio';
   const age = ageOn(birthdate, today);
   if (age === null) return 'birthdate';
   if (typeof country !== 'string' || !Object.hasOwn(locations, country) ||
@@ -37,7 +50,7 @@ export async function submitApplication({player, discord, birthdate, period, rea
       !/^[A-Za-z0-9_]{3,20}$/.test(player) ||
       !/^@?[a-zA-Z0-9_.]{2,32}$/.test(discord) ||
       !['Late night', 'Morning', 'Afternoon', 'Evening'].includes(period) ||
-      ![reason, strength, scenario].every(text => typeof text === 'string' && text.trim() && text.length <= 350)) return 'fields';
+      ![reason, strength, developer ? project : scenario].every(text => typeof text === 'string' && text.trim() && text.length <= 350)) return 'fields';
 
   const offset = zoneOffset(timezone);
   const response = await send('https://formsubmit.co/ajax/offset.roblox@gmail.com', {
@@ -47,7 +60,9 @@ export async function submitApplication({player, discord, birthdate, period, rea
     credentials: 'omit',
     signal: AbortSignal.timeout(20000),
     body: JSON.stringify({
-      _subject: 'Offset Staff Application - ' + player,
+      _subject: 'Offset ' + position + ' Application - ' + player,
+      'Role': position,
+      ...(developer ? { 'Portfolio': portfolio } : {}),
       'Roblox username': player,
       'Discord username': discord.replace(/^@/, ''),
       'Date of birth (YYYY-MM-DD)': birthdate,
@@ -57,7 +72,7 @@ export async function submitApplication({player, discord, birthdate, period, rea
       'Most active (local time)': period,
       'Motivation': reason.trim(),
       'What sets me apart': strength.trim(),
-      'Conflict resolution': scenario.trim()
+      ...(developer ? { 'Project contribution': project.trim() } : { 'Conflict resolution': scenario.trim() })
     })
   });
   if (response.status === 429) return 'rate_limit';

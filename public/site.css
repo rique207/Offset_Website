@@ -145,7 +145,8 @@ nav, .filters {
   border-radius: .8rem;
   gap: .16rem;
 }
-nav { position: absolute; left: 50%; transform: translateX(-50%); background: transparent; border-color: transparent }
+nav { position: absolute; left: 50%; transform: translateX(-50%); background: transparent; border-color: transparent; white-space: nowrap }
+nav .icon, .menu-shade { display: none }
 nav a, .filters button {
   color: var(--muted);
   border-radius: .54rem;
@@ -180,7 +181,6 @@ html:not([data-theme="light"]) .theme .icon:last-child, [data-theme="light"] .th
 
 .theme:hover .icon { transform: rotate(28deg) }
 .theme .icon { transition: transform .35s var(--ease) }
-@keyframes menu-in { from { opacity: 0; transform: translateY(-8px) } }
 
 /* Hero and the real-time Offset emblem */
 .hero { position: relative; isolation: isolate; overflow: clip; background: var(--bg) }
@@ -235,12 +235,12 @@ html:not([data-theme="light"]) .theme .icon:last-child, [data-theme="light"] .th
 }
 .emblem canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 .emblem canvas { filter: drop-shadow(0 18px 16px #0006) }
-.emblem .fallback { position: absolute; width: 71%; left: 14.5%; top: 19% }
+.emblem .fallback { position: absolute; inset: 0; background: url(/brand/rest-dark.webp) center / contain no-repeat }
 .emblem.ready .fallback { display: none }
 [data-theme="light"] .emblem::before { background: radial-gradient(ellipse closest-side, #0001, transparent 95%) }
 [data-theme="light"] .emblem::after { opacity: .16 }
 [data-theme="light"] .emblem canvas { filter: drop-shadow(0 14px 12px #0002) }
-[data-theme="light"] .fallback { filter: invert(1) }
+[data-theme="light"] .fallback { background-image: url(/brand/rest-light.webp) }
 [data-theme="light"] .hero-sky { filter: invert(1) }
 .intro { position: relative; z-index: 1; animation: arrive .65s var(--ease) }
 @keyframes arrive { from { transform: translateY(10px); opacity: .45 } }
@@ -825,10 +825,12 @@ footer .brand { color: var(--ink) }
   .button:not(.discord) { font-size: .86rem; gap: .9rem; padding-inline: 1.06rem }
   .people { gap: .85rem }
 }
+@media (max-width: 67rem) {
+  .bar nav { position: relative; left: auto; transform: none }
+}
 @media (max-width: 62rem) {
   .brand { font-size: 1.62rem }
   .brand img { width: 2.2rem }
-  .bar nav { position: relative; left: auto; transform: none }
   .discord .icon:last-child { display: none }
   .hero-content { min-height: 31rem; padding-block: 4rem }
   .emblem { width: 54% }
@@ -842,25 +844,71 @@ footer .brand { color: var(--ink) }
 }
 @media (max-width: 54rem) {
   :root { --bar: 4.25rem }
-  .menu { display: inline-flex }
-  .bar nav {
-    display: none;
-    position: absolute;
-    top: calc(100% + .5rem);
-    left: 0;
-    right: 0;
-    box-shadow: 0 1rem 2rem #0004;
-    padding: .52rem;
-    border-color: var(--border);
+  .topbar.scrolled { background: var(--bg); backdrop-filter: none }
+  .menu { display: inline-flex; position: relative }
+  .menu[aria-expanded="true"] { background: var(--selected); border-color: var(--faint) }
+  .menu .icon { position: absolute; transition: transform .22s var(--ease), opacity .17s }
+  .menu[aria-expanded="false"] .icon:last-child, .menu[aria-expanded="true"] .icon:first-child {
+    display: block;
+    opacity: 0;
+    transform: rotate(-45deg) scale(.7);
   }
-  .bar nav.open { display: grid; background: var(--card); animation: menu-in .28s var(--ease); max-height: calc(100dvh - var(--bar) - 1rem); overflow-y: auto }
+  .menu-shade {
+    display: block;
+    position: fixed;
+    inset: var(--bar) 0 0;
+    background: rgb(3 5 10 / .46);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  nav.open + .menu-shade { opacity: 1; pointer-events: auto }
+  .bar nav {
+    display: grid;
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + .55rem);
+    width: min(100%, 22rem);
+    left: auto;
+    right: 0;
+    max-height: calc(100dvh - var(--bar) - 1.15rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--card);
+    box-shadow: 0 1.2rem 3.5rem #0004;
+    padding: .48rem;
+    border-radius: 1.25rem;
+    border-color: var(--border);
+    transform-origin: top right;
+    transform: translateY(-.45rem) scale(.97);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .16s, transform .22s var(--ease), visibility 0s .22s;
+  }
+  .bar nav.open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: .92rem;
+    padding: .8rem 1rem;
+    min-height: 3.15rem;
+    border-radius: .82rem;
+    font-size: .96rem;
+  }
+  nav a .icon { display: block; width: 1.24rem; height: 1.24rem }
+  nav a:focus-visible { outline-offset: -2px }
+  nav a:active { background: var(--raised) }
   nav a[aria-current] { background: var(--selected) }
-  nav a { padding: 1rem }
-  nav .nav-line { left: auto; right: 1rem; top: -1px; bottom: auto }
+  nav .nav-line { left: -1.1rem; top: -.5rem; bottom: auto; width: 3px; height: 1rem; box-shadow: none }
   .studio { gap: 1.8rem }
   .studio figure { aspect-ratio: 1.05 }
   .profile-caption h3 { font-size: 1.55rem }
   .section-head { gap: 1.2rem }
+}
+@media (min-width: 30rem) and (max-width: 54rem) and (max-height: 28rem) {
+  .bar nav { width: min(100%, 30rem); grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  nav a { min-height: 2.85rem; padding: .68rem .85rem; gap: .65rem }
 }
 @media (max-width: 47rem) {
   :root { --gutter: 5.1vw; --bar: 4.1rem }
@@ -966,7 +1014,7 @@ footer .brand { color: var(--ink) }
 .social-icon > .icon { transition: color .22s, transform .3s var(--ease) }
 .social:is(:hover,:focus-visible) .social-icon > .icon { color: var(--brand-color); transform: scale(1.13) }
 
-/* Staff applications */
+/* Team applications */
 .recruitment {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
@@ -1009,7 +1057,7 @@ footer .brand { color: var(--ink) }
   background: var(--panel);
   box-shadow: var(--shadow);
 }
-.handles, .periods { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .95rem }
+.handles, .periods, .role-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .95rem }
 .birth-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .95rem }
 .birth-row input { min-height: 3.1rem; font-variant-numeric: tabular-nums }
 .birth-row input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .8 }
@@ -1087,9 +1135,9 @@ footer .brand { color: var(--ink) }
 #application legend { width: 100%; padding: 0; margin-bottom: .6rem }
 #application legend span { float: right; font-size: .79rem; font-weight: 430; color: var(--muted) }
 .periods { grid-template-columns: repeat(4,minmax(0,1fr)); gap: .55rem }
-.periods label { cursor: pointer; position: relative }
-.periods input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
-.periods span {
+:is(.periods,.role-options) label { cursor: pointer; position: relative }
+:is(.periods,.role-options) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+:is(.periods,.role-options) span {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1105,9 +1153,11 @@ footer .brand { color: var(--ink) }
 }
 .periods .icon { margin-bottom: .2rem; width: 1.32rem; height: 1.32rem; stroke-width: 1.6 }
 .periods small { font-size: .71rem; font-variant-numeric: tabular-nums; font-weight: 440; opacity: .77 }
-.periods input:hover + span { background: var(--raised); border-color: var(--faint) }
-.periods input:checked + span { color: var(--contrast); background: var(--solid); border-color: var(--solid) }
-.periods input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px }
+.role-options { gap: .6rem }
+.role-options span { flex-direction: row; justify-content: center; gap: .55rem; font-size: .94rem; min-height: 3.2rem }
+:is(.periods,.role-options) input:hover + span { background: var(--raised); border-color: var(--faint) }
+:is(.periods,.role-options) input:checked + span { color: var(--contrast); background: var(--solid); border-color: var(--solid) }
+:is(.periods,.role-options) input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px }
 .submit-row { display: flex; gap: 1.35rem; align-items: center; justify-content: space-between }
 .submit-row p { font-size: .81rem; max-width: 29ch; color: var(--muted); line-height: 1.5 }
 #application button:disabled { opacity: .65; cursor: wait }
@@ -1125,7 +1175,9 @@ footer .brand { color: var(--ink) }
   #application { border: 0; background: none; padding: 0; box-shadow: none; gap: 1.25rem }
   .handles { grid-template-columns: minmax(0,1fr); gap: 1.25rem }
   .periods { grid-template-columns: repeat(2,minmax(0,1fr)) }
-  .periods span, .field :is(input,textarea,select) { background: var(--card) }
+  .periods span, .role-options span, .field :is(input,textarea,select) { background: var(--card) }
+  .field select { min-height: 3.35rem; padding-left: 1rem; border-radius: .8rem }
+  .field:has(select)::after { bottom: 1.55rem }
   .submit-row { flex-direction: column; align-items: stretch; gap: .95rem }
   .submit-row p { max-width: none }
   .apply-intro > p { font-size: 1rem }
@@ -1133,7 +1185,7 @@ footer .brand { color: var(--ink) }
   #application legend span { float: none; display: block; margin-top: .22rem }
 }
 @media (forced-colors: active) {
-  .periods input:checked + span { outline: 3px solid Highlight; outline-offset: -4px }
+  :is(.periods,.role-options) input:checked + span { outline: 3px solid Highlight; outline-offset: -4px }
 }
 
 @media (min-width: 54.01rem) and (max-width: 70rem) {

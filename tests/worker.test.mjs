@@ -116,6 +116,20 @@ test('icons scale to their containers and the empty catalog uses an hourglass', 
   assert.match(html, /href="#i-hourglass"/);
   assert.doesNotMatch(html, /id="refresh"|class="traces"|games-art/);
 });
+test('the first page works without the live model or a preloaded form directory', async () => {
+  const html = await (await request('/')).text();
+  assert.doesNotMatch(html, /<canvas|(?:href|src)="\/(?:brand\/offset\.(?:bin|glb)|emblem\.js|locations\.js)"/);
+  for (const asset of ['/brand/rest-dark.webp','/brand/rest-light.webp','/emblem.js','/apply.js','/locations.js']) {
+    assert.equal((await request(asset)).status, 200, asset);
+  }
+});
+test('Join the Team keeps its fragment and starts with the staff fields', async () => {
+  const html = await (await request('/')).text();
+  assert.equal([...html.matchAll(/href="#apply">(?:<svg[^]*?<\/svg>)?Join the Team<\/a>/g)].length, 2);
+  assert.match(html, /name="position" value="Staff"[^>]*checked/);
+  assert.match(html, /name="position" value="Developer"/);
+  assert.match(html, /type="url" name="portfolio"[^>]*disabled/);
+});
 test('six sections, eight members and four official destinations', async () => {
   const html = await (await request('/')).text();
   for (const id of ['home','games','about','team','community','apply']) assert.ok(html.includes('id="'+id+'"'));

@@ -9,7 +9,7 @@ function readModel(bytes) {
   return doc.meshes.map((mesh,i)=>{
     const section=doc.bufferViews[i];
     const data=new Float32Array(bytes,28+size+section.byteOffset,section.byteLength/4);
-    return { data, outlines:mesh.extras.outlines };
+    return { data };
   });
 }
 
@@ -60,19 +60,23 @@ const fragmentSource = `#version 300 es
     pixel=vec4(color,1.);
   }`;
 
-function gpu(canvas,parts) {
+async function gpu(canvas,parts) {
   const gl=canvas.getContext('webgl2',{ antialias:true,alpha:true,powerPreference:'low-power' });
   if(!gl) return null;
+  const compile=gl.getExtension('KHR_parallel_shader_compile');
   const program=gl.createProgram();
   for(const [type,source] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]){
     const shader=gl.createShader(type);
     gl.shaderSource(shader,source);
     gl.compileShader(shader);
-    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader));
     gl.attachShader(program,shader);
     gl.deleteShader(shader);
   }
   gl.linkProgram(program);
+  while (compile && !gl.getProgramParameter(program,compile.COMPLETION_STATUS_KHR)) {
+    if (gl.isContextLost()) return null;
+    await new Promise(requestAnimationFrame);
+  }
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const u=Object.fromEntries(['rotation','translation','part','phase','daylight'].map(k=>[k,gl.getUniformLocation(program,k)]));
@@ -104,55 +108,6 @@ function gpu(canvas,parts) {
   };
 }
 
-// Project the same model contours through the same camera without WebGL.
-// This keeps actual parallax and open sides on devices with GPU restrictions.
-function software(canvas,parts) {
-  const ctx=canvas.getContext('2d');
-  return (r,offsets,phase,light)=>{
-    ctx.setTransform(1,0,0,1,0,0);
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.setTransform(canvas.width/1130,0,0,-canvas.height/930,canvas.width/2,canvas.height/2);
-    for(const index of [1,0]){
-      const [dx,dy,dz]=offsets[index];
-      const rings=parts[index].outlines;
-      function project([x,y],z){
-        const scale=1/(1-(r[2]*x+r[5]*y+r[8]*z+dz)/2650);
-        return [(r[0]*x+r[3]*y+r[6]*z+dx)*scale,(r[1]*x+r[4]*y+r[7]*z+dy)*scale];
-      }
-      const offset=230*(r[6]-r[7]) + Math.sin(phase*.71)*55;
-      const gradient=(stops)=>{
-        const g=ctx.createLinearGradient(-420-offset,260,420-offset,-260);
-        for(const [i,n] of stops) g.addColorStop(i,n);
-        return g;
-      };
-      const shell=gradient(light ? [[0,'#383d47'],[1,'#0d1016']] : [[0,'#989fad'],[1,'#656b76']]);
-      const bevel=gradient(light ? [[0,'#535b69'],[1,'#191d26']] : [[0,'#f8faff'],[1,'#98a0ac']]);
-      const palette=light ? (index ? ['#596072','#2e3440'] : ['#333846','#151923'])
-                          : (index ? ['#d6dce7','#9ea6b6'] : ['#fafcff','#d8dfeb']);
-      const face=gradient([[0,palette[0]],[1,palette[1]]]);
-      function drawLayer(z,fill,stroke,width) {
-        ctx.beginPath();
-        for(const loop of rings){
-          loop.forEach((v,i)=>{
-            const [x,y]=project(v,z);
-            if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-          });
-          ctx.closePath();
-        }
-        ctx.lineJoin='round';
-        ctx.lineWidth=width;
-        ctx.fillStyle=fill;
-        ctx.fill('evenodd');
-        ctx.strokeStyle=stroke;
-        ctx.stroke();
-      }
-      for(let z=-49;z<44;z+=6)drawLayer(z,shell,shell,20);
-      drawLayer(46,bevel,bevel,17);
-      drawLayer(54,face,bevel,4);
-    }
-  };
-}
-
 async function mount() {
   const stage=document.querySelector('.emblem');
   const hero=document.querySelector('.hero');
@@ -167,45 +122,33 @@ async function mount() {
     bytes=await response.arrayBuffer();
   }
   const parts=readModel(bytes);
-  let canvas=stage.querySelector('canvas');
-  let render;
-  function init() {
-    try { render=gpu(canvas,parts); } catch { render=null; }
-    if(render){
-      stage.dataset.renderer='webgl';
-    }else{
-      const replacement=canvas.cloneNode(false);
-      canvas.replaceWith(replacement);
-      canvas=replacement;
-      render=software(canvas,parts);
-      stage.dataset.renderer='software';
-    }
-  }
-  init();
-
+  const canvas=document.createElement('canvas');
+  let render=await gpu(canvas,parts);
+  if (!render) return;
+  stage.append(canvas);
+  stage.dataset.renderer='webgl';
+  const pointer=matchMedia('(hover: hover) and (pointer: fine) and (min-width: 54.01rem)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let reduceMotion=reduced.matches;
-  let visible=true, frame=0, last=0, phase=0, entrance=reduceMotion ? 1 : 0;
+  let reduceMotion=reduced.matches || !pointer.matches;
+  let visible=true, frame=0, last=0, phase=0;
   let targetX=0,targetY=0,x=0,y=0,vx=0,vy=0;
   let light=document.documentElement.dataset.theme==='light';
   const clamp=v=>Math.min(1,Math.max(-1,v));
   function paint(){
-    const ease=1-Math.pow(1-entrance,4);
     const rise=Math.sin(phase*1.08)*10;
-    const matrix=rotation(-.285+y*.145+.027*Math.sin(phase*.83)-.18*(1-ease),
-      -.31+x*.235+.047*Math.sin(phase*.72)-.40*(1-ease), .058+.018*Math.sin(phase*.91)+.038*x);
-    const drift=(1-ease)*50+3*Math.sin(phase*1.08);
+    const matrix=rotation(-.285+y*.145+.027*Math.sin(phase*.83),
+      -.31+x*.235+.047*Math.sin(phase*.72), .058+.018*Math.sin(phase*.91)+.038*x);
+    const drift=3*Math.sin(phase*1.08);
     render(matrix,[[0,rise-drift*.32,0],[drift*.42,rise+drift*.7,-8-drift*.5]],phase,light);
   }
   function animate(now){
     frame=0;
     if(reduceMotion||!visible||document.hidden)return;
-    const idle=entrance===1 && Math.abs(x-targetX)+Math.abs(y-targetY)<.002;
+    const idle= Math.abs(x-targetX)+Math.abs(y-targetY)<.002;
     if(last && now-last < (idle ? 32 : 15)){frame=requestAnimationFrame(animate);return}
     const dt=last ? Math.min(.055,(now-last)/1000) : 1/60;
     last=now;
     phase+=dt;
-    entrance=Math.min(1,entrance+dt/1.45);
     // Exact critically damped spring, with the same settling time at any refresh rate.
     const speed=10.5, decay=Math.exp(-speed*dt);
     const fx=vx+speed*(x-targetX), fy=vy+speed*(y-targetY);
@@ -222,7 +165,7 @@ async function mount() {
     if(!reduceMotion && visible && !document.hidden)frame=requestAnimationFrame(animate);
   }
   function resize(){
-    const ratio=Math.min(2,Math.max(1.25,window.devicePixelRatio||1));
+    const ratio=Math.min(1.75,Math.max(1.25,window.devicePixelRatio||1));
     const w=Math.min(1450,Math.round(canvas.clientWidth*ratio));
     if(!w || (canvas.width===w && stage.classList.contains('ready')))return;
     canvas.width=w;
@@ -238,11 +181,13 @@ async function mount() {
   }, {passive:true});
   hero.addEventListener('pointerleave',reset);
   window.addEventListener('blur',reset);
-  reduced.addEventListener('change',event=>{
-    reduceMotion=event.matches;
-    if(reduceMotion){x=y=vx=vy=phase=0;entrance=1;reset();paint()}
+  function updateMotion(){
+    reduceMotion=reduced.matches || !pointer.matches;
+    if(reduceMotion){x=y=vx=vy=phase=0;reset();paint()}
     play();
-  });
+  }
+  reduced.addEventListener('change',updateMotion);
+  pointer.addEventListener('change',updateMotion);
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;play()}).observe(stage);
   new MutationObserver(()=>{light=document.documentElement.dataset.theme==='light';paint()})
@@ -253,12 +198,14 @@ async function mount() {
     cancelAnimationFrame(frame);
     stage.classList.remove('ready');
   });
-  canvas.addEventListener('webglcontextrestored',()=>{
-    init();resize();stage.classList.add('ready');play();
+  canvas.addEventListener('webglcontextrestored',async()=>{
+    const restored=await gpu(canvas,parts).catch(()=>null);
+    if(!restored)return;
+    render=restored;resize();stage.classList.add('ready');play();
   });
   resize();
   stage.classList.add('ready');
   play();
 }
 
-mount().catch(()=>{ /* Keep the original vector-like brand mark as a static fallback. */ });
+mount().catch(()=>{ /* The pre-rendered pose remains visible if WebGL is unavailable. */ });

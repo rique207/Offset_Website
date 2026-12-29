@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { ageOn, localDate, submitApplication, zoneOffset } from '../public/apply.js';
 import { locations } from '../public/locations.js';
 
-const fields = { player:'Test123', discord:'@test.user', birthdate:'2003-10-25', period:'Evening', reason:'Motivation', strength:'Experience', scenario:'Solution', country:'BR', timezone:'America/Sao_Paulo' };
+const fields = { position:'Staff', player:'Test123', discord:'@test.user', birthdate:'2003-10-25', period:'Evening', reason:'Motivation', strength:'Experience', scenario:'Solution', country:'BR', timezone:'America/Sao_Paulo' };
 
 test('staff form accepts confirmed responses and sends only application fields', async () => {
   for (const success of [true, 'true']) {
     let calls = 0;
-    const code = await submitApplication({...fields, age:999, extra:'ignored'}, async (url, opts) => {
+    const code = await submitApplication({...fields, age:999, extra:'ignored', portfolio:'https://example.org/', project:'unused'}, async (url, opts) => {
       calls++;
       assert.equal(url, 'https://formsubmit.co/ajax/offset.roblox@gmail.com');
       assert.equal(opts.method, 'POST');
@@ -16,6 +16,7 @@ test('staff form accepts confirmed responses and sends only application fields',
       assert.equal(opts.referrerPolicy, 'origin');
       assert.deepEqual(JSON.parse(opts.body), {
         _subject: 'Offset Staff Application - Test123',
+        Role: 'Staff',
         'Roblox username': fields.player,
         'Discord username': 'test.user',
         'Date of birth (YYYY-MM-DD)': fields.birthdate,
@@ -31,6 +32,32 @@ test('staff form accepts confirmed responses and sends only application fields',
     }, '2026-10-24');
     assert.equal(calls, 1);
     assert.equal(code, null);
+  }
+});
+
+test('developer applications include the portfolio and project instead of the staff scenario', async () => {
+  const portfolio = 'https://example.org/profile?case=one&lang=en#work';
+  const code = await submitApplication({...fields, position:'Developer', portfolio, project:'My project'}, async (_, opts) => {
+    const body = JSON.parse(opts.body);
+    assert.equal(body._subject, 'Offset Developer Application - Test123');
+    assert.equal(body.Role, 'Developer');
+    assert.equal(body.Portfolio, portfolio);
+    assert.equal(body['Project contribution'], 'My project');
+    assert.ok(!('Conflict resolution' in body));
+    return Response.json({success:true});
+  });
+  assert.equal(code, null);
+});
+
+test('rejects unknown roles, missing projects and invalid developer links before submission', async () => {
+  const never = () => assert.fail('Unexpected request');
+  for (const position of ['', 'Owner', undefined]) {
+    assert.equal(await submitApplication({...fields,position},never), 'position');
+  }
+  const dev = {...fields,position:'Developer',portfolio:'https://example.org'};
+  assert.equal(await submitApplication(dev,never), 'fields');
+  for (const portfolio of [undefined, '', 'not a URL', 'file:///path', 'https://', 'https://a:b@example.org', 'https://site.test/a b']) {
+    assert.equal(await submitApplication({...dev,portfolio,project:'Example'},never), 'portfolio');
   }
 });
 

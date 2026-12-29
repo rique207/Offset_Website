@@ -8,9 +8,9 @@ Os contornos externos e internos estão em [scripts/model.mjs](../scripts/model.
 
 ## Movimento e acessibilidade
 
-O [renderizador](../public/emblem.js) carrega o próprio GLB e usa WebGL 2 para calcular projeção, profundidade e reflexos a cada quadro. O cursor controla a inclinação com amortecimento. A peça flutua suavemente sob luz difusa com um brilho sutil nas bordas. A animação respeita a preferência de movimento reduzido do sistema e para quando o modelo não está visível.
+Em telas grandes com ponteiro preciso e recursos suficientes, [site.js](../public/site.js) aguarda a capa aparecer e o navegador ficar livre para carregar o [renderizador](../public/emblem.js). O WebGL 2 calcula projeção, profundidade e iluminação. O cursor controla a inclinação com amortecimento. A animação respeita a preferência de movimento reduzido do sistema e para quando o modelo não está visível.
 
-Sem WebGL, o navegador projeta os contornos incluídos no mesmo arquivo em Canvas 2D, com iluminação simplificada. Se o arquivo não carregar, a página conserva a marca plana original. Em telas de toque o movimento autônomo evita interferir no gesto de rolagem.
+A capa usa duas imagens fixas do modelo, [rest-dark.webp](../public/brand/rest-dark.webp) e [rest-light.webp](../public/brand/rest-light.webp), uma por tema. No celular, em aparelhos com recursos limitados e com movimento reduzido, o site usa apenas a imagem do tema ativo. Ela também fica visível se o WebGL falhar. Ao mudar o modelo ou a iluminação, atualize as imagens usando o quadro inicial em cada tema, com o fundo transparente e a proporção de 1130 por 930.
 
 ## Fotos da equipe
 

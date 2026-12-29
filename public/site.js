@@ -1,6 +1,3 @@
-import { ageOn, localDate, submitApplication, zoneOffset } from './apply.js';
-import { locations } from './locations.js';
-
 const $ = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 
@@ -15,6 +12,7 @@ function navigation() {
   const mobile = matchMedia('(max-width: 54rem)');
 
   function setOpen(open) {
+    if (nav.classList.contains('open') === open) return;
     nav.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
@@ -22,17 +20,28 @@ function navigation() {
   menu.addEventListener('click', () => {
     const opening = !nav.classList.contains('open');
     setOpen(opening);
-    if (opening) alignLine();
-    if (opening) nav.querySelector("[aria-current]").focus({ preventScroll: true });
+    if (opening) {
+      alignLine();
+      const active = nav.querySelector('[aria-current]');
+      active.focus({ preventScroll: true });
+      nav.scrollTop = active.offsetTop - (nav.clientHeight - active.offsetHeight) / 2;
+    }
   });
   mobile.addEventListener('change', () => setOpen(false));
   document.addEventListener('click', event => {
-    if (!menu.contains(event.target)) setOpen(false);
+    if (!menu.contains(event.target) && (!nav.contains(event.target) || event.target.closest('a'))) setOpen(false);
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && nav.classList.contains('open')) {
       setOpen(false);
       menu.focus();
+    } else if (nav.classList.contains('open') && nav.contains(event.target) &&
+               ['ArrowDown','ArrowUp','Home','End'].includes(event.key)) {
+      event.preventDefault();
+      const index = links.indexOf(event.target);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? links.length - 1
+        : (index + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+      links[next].focus();
     }
   });
   document.addEventListener('focusin', event => {
@@ -56,9 +65,9 @@ function navigation() {
   const line = nav.querySelector('.nav-line');
   function alignLine() {
     const active = nav.querySelector('[aria-current]');
-    if (!active || !nav.offsetWidth) return;
+    if (!active || (mobile.matches && !nav.classList.contains('open'))) return;
     line.style.transform = mobile.matches
-      ? 'translateY(' + (active.offsetTop + active.offsetHeight / 2) + 'px)'
+      ? 'translate(' + (active.offsetLeft + active.offsetWidth) + 'px,' + (active.offsetTop + active.offsetHeight / 2) + 'px)'
       : 'translateX(' + (active.offsetLeft + active.offsetWidth / 2) + 'px)';
   }
   const layout = new ResizeObserver(alignLine);
@@ -112,7 +121,7 @@ function navigation() {
       return;
     }
     // A short scroll can finish before the line reaches its new position.
-    await Promise.allSettled(line.getAnimations().map(animation => animation.finished));
+    if (!mobile.matches) await Promise.allSettled(line.getAnimations().map(animation => animation.finished));
     if (destination !== jump) return;
     destination = null;
     if (Math.abs(scrollY - jump.top) > 2) trackSection();
@@ -331,115 +340,182 @@ dashboard();
 const application = $('#application');
 const submissionStatus = application.querySelector('output');
 const submitButton = application.querySelector('button[type="submit"]');
-const { birthdate, country, timezone } = application.elements;
-for (const [code, place] of Object.entries(locations)) country.add(new Option(place.name, code));
+const { position, portfolio, scenario, project } = application.elements;
+function updatePosition() {
+  const developer = position.value === 'Developer';
+  for (const [field, enabled] of [[portfolio, developer], [project, developer], [scenario, !developer]]) {
+    field.closest('label').hidden = !enabled;
+    field.required = enabled;
+    field.disabled = !enabled;
+  }
+}
+application.querySelector('.roles').addEventListener('change', updatePosition);
+window.addEventListener('pageshow', updatePosition);
+updatePosition();
 
-function updateTimeZones() {
-  const zones = locations[country.value]?.zones ?? [];
-  const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const prompt = new Option(zones.length ? 'Select your time zone' : 'Select a country first', '');
-  prompt.disabled = true;
-  timezone.replaceChildren(prompt);
-  for (const zone of zones) {
-    const city = zone.split('/').pop().replaceAll('_', ' ');
-    const offset = zoneOffset(zone);
-    timezone.add(new Option(offset ? city + ' (' + offset + ')' : city, zone));
-  }
-  timezone.disabled = !zones.length;
-  timezone.value = zones.length === 1 ? zones[0] : zones.includes(deviceZone) ? deviceZone : '';
-}
-country.addEventListener('change', updateTimeZones);
-updateTimeZones();
-function updateAge() {
-  birthdate.max = localDate();
-  const age = ageOn(birthdate.value, birthdate.max);
-  $('#age-preview').textContent = age === null ? '—' : age + (age === 1 ? ' year' : ' years');
-  birthdate.setCustomValidity(birthdate.value && age === null ? 'Choose a valid date of birth that is not in the future.' : '');
-}
-updateAge();
-birthdate.addEventListener('focus', updateAge);
-window.addEventListener('pageshow', updateAge);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) updateAge(); });
-function countAnswer(field) {
-  field.nextElementSibling.textContent = field.value.length + ' / ' + field.maxLength;
-  field.classList.toggle('near-limit', field.value.length >= field.maxLength - 30);
-}
-application.addEventListener('input', ({target}) => {
-  target.setCustomValidity('');
-  submissionStatus.textContent = '';
-  if (target === birthdate) updateAge();
-  if (target.matches('textarea')) countAnswer(target);
-});
-application.addEventListener('reset', () => requestAnimationFrame(() => {
-  updateAge();
-  updateTimeZones();
-  application.querySelectorAll('textarea').forEach(countAnswer);
-}));
-application.addEventListener('submit', async event => {
-  event.preventDefault();
-  updateAge();
-  if (!birthdate.reportValidity()) return;
-  const { player, discord, period, reason, strength, scenario } = application.elements;
-  if (!/^@?[a-zA-Z0-9_.]{2,32}$/.test(discord.value.trim())) {
-    discord.setCustomValidity('Enter your Discord username, with or without @. Use letters, numbers, periods or underscores.');
-    discord.reportValidity();
-    return;
-  }
-  for (const field of [reason, strength, scenario]) {
-    if (!field.value.trim()) {
-      field.setCustomValidity('Please write a response.');
-      field.reportValidity();
-      return;
-    }
-  }
-  const button = submitButton;
-  const status = submissionStatus;
-  const availability = application.querySelector('fieldset');
-  if (button.disabled || application.elements._honey.value) return;
-  button.disabled = true;
-  button.querySelector('span').textContent = 'Submitting…';
-  status.textContent = '';
-  status.removeAttribute('data-error');
-  const fields = [player, discord, birthdate, reason, strength, scenario];
-  const periodValue = period.value;
-  availability.disabled = country.disabled = timezone.disabled = true;
-  fields.forEach(field => field.readOnly = true);
+// Keep the menu interactive even on a slow connection to the form modules.
+let loadingForm = false;
+async function prepareApplication() {
+  if (loadingForm) return;
+  loadingForm = true;
   try {
-    const code = await submitApplication({
-      player: player.value, discord: discord.value.trim(), birthdate: birthdate.value, period: periodValue,
-      reason: reason.value, strength: strength.value, scenario: scenario.value,
-      country: country.value, timezone: timezone.value
-    });
-    if (code) {
-      const messages = {
-        birthdate: 'Check your date of birth.',
-        location: 'Choose your country and a matching time zone.',
-        activation: 'Offset needs to activate this form before it can receive applications.',
-        fields: 'Check both usernames, your activity period and your answers.',
-        rate_limit: 'Too many applications were submitted recently. Please wait before trying again.',
-        provider_blocked: 'The email service blocked this request.',
-        provider_rejected: 'The email service declined this application.',
-        verification: 'The email service requested additional verification.'
-      };
-      status.setAttribute('data-error', '');
-      status.textContent = (messages[code] || 'The email service could not confirm submission.') +
-        ' Your answers are still here. Reference: ' + code + '.';
+    const [helpers, data] = await Promise.all([import('./apply.js'), import('./locations.js')]);
+    connectApplication(helpers, data.locations);
+    formObserver.disconnect();
+    application.removeEventListener('focusin', prepareApplication);
+  } catch {
+    loadingForm = false;
+    submissionStatus.dataset.error = '';
+    submissionStatus.textContent = 'The form could not load. Check your connection and reload the page.';
+  }
+}
+const formObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) prepareApplication();
+}, {rootMargin:'700px 0px'});
+formObserver.observe(application);
+application.addEventListener('focusin', prepareApplication);
+
+function connectApplication({ageOn, localDate, submitApplication, validPortfolio, zoneOffset}, locations) {
+  const { birthdate, country, timezone } = application.elements;
+  country.append(...Object.entries(locations).map(([code, place]) => new Option(place.name, code)));
+  country.disabled = false;
+
+  function updateTimeZones() {
+    const zones = locations[country.value]?.zones ?? [];
+    const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const prompt = new Option(zones.length ? 'Select your time zone' : 'Select a country first', '');
+    prompt.disabled = true;
+    timezone.replaceChildren(prompt);
+    for (const zone of zones) {
+      const city = zone.split('/').pop().replaceAll('_', ' ');
+      const offset = zoneOffset(zone);
+      timezone.add(new Option(offset ? city + ' (' + offset + ')' : city, zone));
+    }
+    timezone.disabled = !zones.length;
+    timezone.value = zones.length === 1 ? zones[0] : zones.includes(deviceZone) ? deviceZone : '';
+  }
+  country.addEventListener('change', updateTimeZones);
+  updateTimeZones();
+  function updateAge() {
+    birthdate.max = localDate();
+    const age = ageOn(birthdate.value, birthdate.max);
+    $('#age-preview').textContent = age === null ? '—' : age + (age === 1 ? ' year' : ' years');
+    birthdate.setCustomValidity(birthdate.value && age === null ? 'Choose a valid date of birth that is not in the future.' : '');
+  }
+  updateAge();
+  application.querySelectorAll('textarea').forEach(countAnswer);
+  birthdate.addEventListener('focus', updateAge);
+  window.addEventListener('pageshow', updateAge);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateAge(); });
+  function countAnswer(field) {
+    field.nextElementSibling.textContent = field.value.length + ' / ' + field.maxLength;
+    field.classList.toggle('near-limit', field.value.length >= field.maxLength - 30);
+  }
+  application.addEventListener('input', ({target}) => {
+    target.setCustomValidity('');
+    submissionStatus.textContent = '';
+    if (target === birthdate) updateAge();
+    if (target.matches('textarea')) countAnswer(target);
+  });
+  application.addEventListener('reset', () => requestAnimationFrame(() => {
+    updateAge();
+    updatePosition();
+    updateTimeZones();
+    application.querySelectorAll('textarea').forEach(countAnswer);
+  }));
+  application.addEventListener('submit', async event => {
+    event.preventDefault();
+    updateAge();
+    if (!birthdate.reportValidity()) return;
+    const { player, discord, reason, strength } = application.elements;
+    const developer = position.value === 'Developer';
+    if (developer && !validPortfolio(portfolio.value.trim())) {
+      portfolio.setCustomValidity('Enter a portfolio link starting with https:// or http://.');
+      portfolio.reportValidity();
       return;
     }
-    application.reset();
-    status.textContent = 'Thank you. Your application has been submitted for review.';
-  } catch (error) {
-    status.setAttribute('data-error', '');
-    status.textContent = error.name === 'TimeoutError'
-      ? 'The request timed out. Your answers are still here.'
-      : 'Unable to reach the application service. Check your connection and try again. Your answers are still here.';
-  } finally {
-    fields.forEach(field => field.readOnly = false);
-    button.disabled = false;
-    availability.disabled = country.disabled = false;
-    timezone.disabled = !country.value;
-    button.querySelector('span').textContent = 'Submit application';
-  }
-});
-// Do not allow the browser to POST the form to the page before the handler is ready.
-submitButton.disabled = false;
+    if (!/^@?[a-zA-Z0-9_.]{2,32}$/.test(discord.value.trim())) {
+      discord.setCustomValidity('Enter your Discord username, with or without @. Use letters, numbers, periods or underscores.');
+      discord.reportValidity();
+      return;
+    }
+    for (const field of [reason, strength, developer ? project : scenario]) {
+      if (!field.value.trim()) {
+        field.setCustomValidity('Please write a response.');
+        field.reportValidity();
+        return;
+      }
+    }
+    const button = submitButton;
+    const status = submissionStatus;
+    const groups = application.querySelectorAll('fieldset');
+    if (button.disabled || application.elements._honey.value) return;
+    button.disabled = true;
+    button.querySelector('span').textContent = 'Submitting…';
+    status.textContent = '';
+    status.removeAttribute('data-error');
+    const values = Object.fromEntries(new FormData(application));
+    values.discord = discord.value.trim();
+    if (developer) values.portfolio = portfolio.value.trim();
+    const fields = [player, discord, birthdate, reason, strength, scenario, portfolio, project];
+    groups.forEach(group => group.disabled = true);
+    country.disabled = timezone.disabled = true;
+    fields.forEach(field => field.readOnly = true);
+    try {
+      const code = await submitApplication(values);
+      if (code) {
+        const messages = {
+          position: 'Choose Staff or Developer.',
+          portfolio: 'Enter a portfolio link starting with https:// or http://.',
+          birthdate: 'Check your date of birth.',
+          location: 'Choose your country and a matching time zone.',
+          activation: 'Offset needs to activate this form before it can receive applications.',
+          fields: 'Check both usernames, your activity period and your answers.',
+          rate_limit: 'Too many applications were submitted recently. Please wait before trying again.',
+          provider_blocked: 'The email service blocked this request.',
+          provider_rejected: 'The email service declined this application.',
+          verification: 'The email service requested additional verification.'
+        };
+        status.setAttribute('data-error', '');
+        status.textContent = (messages[code] || 'The email service could not confirm submission.') +
+          ' Your answers are still here. Reference: ' + code + '.';
+        return;
+      }
+      application.reset();
+      status.textContent = 'Thank you. Your application has been submitted for review.';
+    } catch (error) {
+      status.setAttribute('data-error', '');
+      status.textContent = error.name === 'TimeoutError'
+        ? 'The request timed out. Your answers are still here.'
+        : 'Unable to reach the application service. Check your connection and try again. Your answers are still here.';
+    } finally {
+      fields.forEach(field => field.readOnly = false);
+      button.disabled = false;
+      groups.forEach(group => group.disabled = false);
+      country.disabled = false;
+      timezone.disabled = !country.value;
+      button.querySelector('span').textContent = 'Submit application';
+    }
+  });
+  // Do not allow the browser to POST the form to the page before the handler is ready.
+  submitButton.disabled = false;
+}
+
+// Only pointer-driven desktops need a live model. The same pose is already in the page.
+const stage = $('.emblem');
+const pointer = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 54.01rem)');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const constrained = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType) ||
+  navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
+if (!constrained && pointer.matches && !motion.matches) {
+  const view = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    view.disconnect();
+    const load = () => {
+      if (pointer.matches && !motion.matches) import('./emblem.js').catch(() => {});
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(load, {timeout: 2000});
+    else setTimeout(load, 180);
+  });
+  view.observe(stage);
+}
