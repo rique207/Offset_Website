@@ -142,3 +142,23 @@ test('staff applications distinguish pending activation, failed delivery and acc
   });
   assert.deepEqual(await sent.json(),{success:true});
 });
+
+test('staff form reports distinct provider failures without leaking responses', async () => {
+  for (const [send, error] of [
+    [async () => new Response('private', {status:403}), 'provider_blocked'],
+    [async () => new Response('private', {status:429}), 'rate_limit'],
+    [async () => new Response('private', {status:503}), 'provider_http_503'],
+    [async () => new Response('private'), 'provider_format'],
+    [async () => Response.json({success:false,message:'private'}), 'provider_rejected'],
+    [async () => { throw new DOMException('private','TimeoutError'); }, 'timeout'],
+    [async () => { throw new Error('private'); }, 'provider_connection'],
+  ]) {
+    const req = new Request('https://offsetroblox.com/api/apply', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({player:'Test123', reason:'Example', scenario:'Example'})
+    });
+    const answer = await apply(req, send);
+    assert.ok(!answer.ok);
+    assert.deepEqual(await answer.json(),{error});
+  }
+});

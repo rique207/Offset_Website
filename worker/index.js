@@ -144,11 +144,21 @@ export async function apply(request, send = fetch) {
         'Conflict resolution': data.scenario.trim()
       })
     });
-    const result = await response.json();
+    // Never return the upstream body: it may contain submitted answers.
+    if (response.status === 429) return reply(429, 'rate_limit');
+    if (response.status === 403) return reply(502, 'provider_blocked');
+    if (!response.ok) return reply(502, 'provider_http_' + response.status);
+    const result = await response.json().catch(() => null);
+    if (!result) return reply(502, 'provider_format');
     if (/needs activation|activate form|confirm your email/i.test(result.message)) return reply(503, 'activation');
-    if (!response.ok || String(result.success) !== 'true') return reply(502, 'provider');
+    if (String(result.success) !== 'true') {
+      if (/too many|limit exceeded/i.test(result.message)) return reply(429, 'rate_limit');
+      if (/captcha/i.test(result.message)) return reply(502, 'verification');
+      return reply(502, 'provider_rejected');
+    }
     return reply(200);
-  } catch {
-    return reply(502, 'provider');
+  } catch (error) {
+    if (error.name === 'TimeoutError') return reply(504, 'timeout');
+    return reply(502, 'provider_connection');
   }
 }
