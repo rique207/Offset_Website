@@ -64,24 +64,113 @@ function navigation() {
   for (const element of [nav, ...links]) layout.observe(element);
   let current = -1;
   let pending = false;
-  function trackSection() {
-    pending = false;
-    const threshold = bar.offsetHeight + innerHeight * .25;
-    let index = sections.findLastIndex(section => section.getBoundingClientRect().top <= threshold);
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) index = links.length - 1;
-    bar.classList.toggle('scrolled', scrollY > 8);
-    back.hidden = scrollY < innerHeight * .66 || scrollY + innerHeight >= document.documentElement.scrollHeight - 145;
+  let destination = null;
+  let settleTimer;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function select(index) {
     if (index === current) return;
     current = index;
-    document.title = 'Offset - ' + links[index].textContent.trim();
     links.forEach((link, i) => i === index ? link.setAttribute('aria-current','location') : link.removeAttribute('aria-current'));
     alignLine();
   }
-  const schedule = () => {
+  function updateTitle() {
+    const title = 'Offset - ' + links[current].textContent.trim();
+    if (document.title !== title) document.title = title;
+  }
+  function trackSection() {
+    pending = false;
+    const remaining = document.documentElement.scrollHeight - scrollY - innerHeight;
+    bar.classList.toggle('scrolled', scrollY > 8);
+    back.hidden = scrollY < innerHeight * .66 || remaining <= 145;
+    // During a link jump the indicator already points to the destination.
+    if (destination) return;
+    const threshold = bar.offsetHeight + innerHeight * .25;
+    const index = remaining <= 2 ? links.length - 1 :
+      sections.findLastIndex(section => section.getBoundingClientRect().top <= threshold);
+    if (index >= 0 && current !== index) {
+      select(index);
+      updateTitle();
+    }
+  }
+  function schedule() {
     if (!pending) requestAnimationFrame(trackSection);
     pending = true;
-  };
-  addEventListener('scroll', schedule, { passive: true });
+  }
+  function interrupt() {
+    if (!destination) return;
+    destination = null;
+    clearTimeout(settleTimer);
+    trackSection();
+    updateTitle();
+  }
+  async function settle(jump) {
+    if (destination !== jump) return;
+    if (Math.abs(scrollY - jump.top) > 2 && performance.now() < jump.deadline) {
+      waitForRest();
+      return;
+    }
+    // A short scroll can finish before the line reaches its new position.
+    await Promise.allSettled(line.getAnimations().map(animation => animation.finished));
+    if (destination !== jump) return;
+    destination = null;
+    if (Math.abs(scrollY - jump.top) > 2) trackSection();
+    updateTitle();
+  }
+  function waitForRest() {
+    clearTimeout(settleTimer);
+    const jump = destination;
+    settleTimer = setTimeout(() => settle(jump), 120);
+  }
+  function navigate(event) {
+    const anchor = event.target.closest('a[href]');
+    if (!anchor || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey || anchor.target ||
+        anchor.origin !== location.origin || anchor.pathname !== location.pathname) return;
+    const index = links.findIndex(link => link.hash === anchor.hash);
+    if (index < 0) return;
+    event.preventDefault();
+    const section = sections[index];
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const top = Math.round(Math.max(0, Math.min(max, section.getBoundingClientRect().top + scrollY - bar.offsetHeight)));
+    const distance = top - scrollY;
+    if (location.hash !== anchor.hash) history.pushState(null, '', anchor.hash);
+    const jump = {top, deadline: performance.now() + 1600};
+    clearTimeout(settleTimer);
+    destination = jump;
+    select(index);
+    if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
+    section.focus({preventScroll:true});
+    const smooth = !reduced.matches && Math.abs(distance) > 1;
+    // Skip distant content in one step and let the browser animate just the arrival.
+    if (smooth && Math.abs(distance) > innerHeight * .85) {
+      const travel = Math.min(160, innerHeight * .2);
+      window.scrollTo({top:top - Math.sign(distance) * travel, behavior:'instant'});
+    }
+    window.scrollTo({top, behavior:smooth ? 'smooth' : 'instant'});
+    if (smooth) {
+      if ('onscrollend' in window) settleTimer = setTimeout(() => settle(jump), 1650);
+      else waitForRest();
+    }
+    else settle(jump);
+  }
+  document.addEventListener('click', navigate);
+  addEventListener('scroll', () => {
+    if (destination && !('onscrollend' in window)) waitForRest();
+    schedule();
+  }, {passive:true});
+  addEventListener('scrollend', () => {
+    if (destination && Math.abs(scrollY - destination.top) <= 2) {
+      clearTimeout(settleTimer);
+      settle(destination);
+    }
+  });
+  for (const type of ['wheel','touchstart','popstate','hashchange']) {
+    addEventListener(type, interrupt, {passive:true});
+  }
+  addEventListener('keydown', event => {
+    if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key)) interrupt();
+  });
   addEventListener('resize', schedule);
   new ResizeObserver(schedule).observe(document.body);
   trackSection();
@@ -147,13 +236,14 @@ function roster() {
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const exact = new Intl.NumberFormat('en');
-const time = new Intl.DateTimeFormat('en-GB', {hour: '2-digit', minute: '2-digit'});
+const time = new Intl.DateTimeFormat('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
 const metric = n => n >= 10000 ? compact.format(n) : exact.format(n);
 function showGames(games) {
   const catalog = $('#catalog');
-  $('#games-description').textContent = games.length
-    ? 'Pick a game below to play on Roblox.'
-    : 'No public games yet. Follow Offset on Roblox to hear about our next release.';
+  if (!games.length) {
+    $('#games-description').textContent = 'No public games yet. Follow Offset on Roblox to hear about our next release.';
+  }
+  $('.games-empty').hidden = games.length > 0;
   catalog.hidden = games.length === 0;
   const cards = games.map(game => {
     const link = document.createElement('a');
@@ -168,7 +258,7 @@ function showGames(games) {
     stats.textContent = metric(game.players) + ' playing · ' + metric(game.visits) + ' visits';
     const label = document.createElement('span');
     label.className = 'button secondary';
-    label.append('Play on Roblox', $('.games-copy .icon').cloneNode(true));
+    label.append('Play on Roblox', $('#games a .icon').cloneNode(true));
     link.append(image, title, stats, label);
     return link;
   });
@@ -177,14 +267,23 @@ function showGames(games) {
 
 function dashboard() {
   const status = $('#status');
-  const button = $('#refresh');
+  const interval = 30_000;
+  let timer;
   let updated = 0;
-  let lastAttempt = 0;
+  let nextAttempt = 0;
+  let loading = false;
+  let lastCatalog = '';
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!document.hidden && !loading) {
+      timer = setTimeout(refresh, Math.max(0, nextAttempt - Date.now()));
+    }
+  }
   async function refresh() {
-    if (button.disabled) return;
-    lastAttempt = Date.now();
-    button.disabled = true;
-    if (!updated) status.textContent = 'Checking Roblox…';
+    if (loading || document.hidden) return;
+    loading = true;
+    nextAttempt = Date.now() + interval;
     try {
       const response = await fetch('/api/stats', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(9000) });
       if (!response.ok) throw new Error('Statistics unavailable');
@@ -192,33 +291,36 @@ function dashboard() {
       if (!Array.isArray(data.games) || !Number.isFinite(data.updated)) throw new Error('Missing data');
       for (const id of ['visits','players','members','experiences']) {
         const field = $('#' + id);
-        field.textContent = metric(data[id]);
+        const value = metric(data[id]);
+        if (field.textContent !== value) field.textContent = value;
         field.title = exact.format(data[id]);
       }
-      showGames(data.games);
-      const primary = $('.intro .actions a');
-      primary.hash = data.games.length ? 'games' : 'team';
-      primary.firstChild.textContent = data.games.length ? 'Our games ' : 'Meet the team ';
+      const catalog = JSON.stringify(data.games);
+      if (catalog !== lastCatalog) {
+        showGames(data.games);
+        const primary = $('.intro .actions a');
+        primary.hash = data.games.length ? 'games' : 'team';
+        primary.firstChild.textContent = data.games.length ? 'Our games ' : 'Meet the team ';
+        lastCatalog = catalog;
+      }
       updated = data.updated;
+      status.dataset.live = String(!data.stale);
       status.textContent = (data.stale ? 'Last available ' : 'Updated ') + time.format(updated) + ' · Roblox';
     } catch {
+      status.dataset.live = 'false';
       if (!updated) {
         status.textContent = 'Roblox data unavailable';
-        $('#games-description').textContent = 'We couldn’t load the games right now. Visit the group or refresh the stats to try again.';
+        $('#games-description').textContent = 'We couldn’t load the games. We’ll check again automatically.';
       } else {
         status.textContent = 'Offline · Last update ' + time.format(updated);
       }
     } finally {
-      button.disabled = false;
+      loading = false;
+      schedule();
     }
   }
-  button.addEventListener('click', refresh);
-  const maybeUpdate = () => {
-    if (!document.hidden && Date.now() - lastAttempt >= 120000) refresh();
-  };
-  document.addEventListener('visibilitychange', maybeUpdate);
-  setInterval(maybeUpdate, 120000);
-  refresh();
+  document.addEventListener('visibilitychange', schedule);
+  schedule();
 }
 
 navigation();

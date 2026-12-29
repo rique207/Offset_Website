@@ -68,6 +68,7 @@ main:focus { outline: none }
 .skip:focus { position: fixed; top: 1rem; left: 1rem; background: var(--bg); padding: 1rem; z-index: 50 }
 .wrap { width: min(80rem, 100% - 2 * var(--gutter)); margin-inline: auto }
 .icon {
+  display: block;
   width: 1.15rem;
   height: 1.15rem;
   fill: none;
@@ -77,7 +78,7 @@ main:focus { outline: none }
   stroke-linejoin: round;
   flex: none;
 }
-.button, .square, .round, #refresh {
+.button, .square, .round {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -89,25 +90,28 @@ main:focus { outline: none }
   color: var(--contrast);
   border: 1px solid transparent;
   border-radius: 2rem;
-  min-height: 3.45rem;
-  padding: .9rem 1.38rem;
-  font-size: .91rem;
+  min-height: 3.2rem;
+  padding: .82rem 1.3rem;
+  font-size: .9rem;
+  line-height: 1.25;
   font-weight: 650;
   letter-spacing: -.023em;
-  gap: 1.35rem;
+  gap: 1rem;
   white-space: nowrap;
 }
 .button .icon:last-child, .round .icon { width: 1.06rem; height: 1.06rem; stroke-width: 2.4; transition: transform .28s var(--ease) }
-.button.secondary, .square { border: 1px solid color-mix(in srgb, var(--ink) 22%, var(--bg)); background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink) }
+.button.secondary, .square { border: 1px solid var(--border); background: transparent; color: var(--ink) }
+.square { background: color-mix(in srgb, var(--card) 85%, transparent) }
 .square { width: 2.65rem; height: 2.65rem; border-radius: 50%; border-color: var(--border) }
 .square .icon { width: 1.3rem; height: 1.3rem }
 .round { width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 1px solid var(--border); color: var(--ink) }
 :where(.social, .member, .game):hover .round { color: var(--contrast); background: var(--solid) }
 @media (hover:hover) {
   .button:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--solid) 85%, var(--bg)) }
-  .button.secondary:hover, .square:hover, #refresh:hover { background: var(--selected); border-color: var(--faint) }
+  .button.secondary:hover, .square:hover { background: var(--selected); border-color: var(--faint) }
   .button:hover .icon:last-child { transform: translate(2px,-2px) }
   .button[href^="#"]:hover .icon { transform: translate(2px,2px) }
+  button.button:hover .icon:last-child { transform: translateX(2px) }
 }
 .button:active, .square:active { transform: scale(.97) }
 
@@ -229,21 +233,10 @@ html:not([data-theme="light"]) .theme .icon:last-child, [data-theme="light"] .th
   background: radial-gradient(ellipse closest-side,#000b,transparent);
   z-index: -1;
 }
-.emblem canvas, .traces { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.emblem canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 .emblem canvas { filter: drop-shadow(0 18px 16px #0006) }
 .emblem .fallback { position: absolute; width: 71%; left: 14.5%; top: 19% }
 .emblem.ready .fallback { display: none }
-.traces { fill: none; stroke: currentColor; color: var(--ink) }
-.traces > ellipse { stroke-width: .8; opacity: .19 }
-.spark {
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: .1 999.9;
-  opacity: .8;
-  animation: sweep 18s linear infinite;
-}
-@keyframes sweep { from { stroke-dashoffset: 80 } to { stroke-dashoffset: 1080 } }
-.emblem.paused .spark { animation-play-state: paused }
 [data-theme="light"] .emblem::before { background: radial-gradient(ellipse closest-side, #0001, transparent 95%) }
 [data-theme="light"] .emblem::after { opacity: .16 }
 [data-theme="light"] .emblem canvas { filter: drop-shadow(0 14px 12px #0002) }
@@ -278,7 +271,7 @@ h1 span {
   padding-right: .08em;
 }
 [data-theme="light"] h1 span { background-image: linear-gradient(110deg,#171b23,#758198) }
-.summary, .studio p:not(.label), .community-intro p:not(.label), .games-copy p {
+.summary, .studio p:not(.label), .community-intro p:not(.label), .games-empty p {
   font-weight: 425;
   font-size: 1rem;
   line-height: 1.7;
@@ -288,9 +281,6 @@ h1 span {
 .summary { max-width: min(28rem, 41vw); font-size: clamp(1rem, 1.19vw, 1.1rem); text-wrap: pretty }
 .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem }
 
-.actions .button, .submit-row .button { box-shadow: 0 4px 18px -8px var(--grid) }
-.actions .button.secondary { background: transparent; border-color: var(--border) }
-.actions .button.secondary:hover { border-color: var(--muted); background: var(--card) }
 
 /* Group metrics */
 .metrics { position: relative; z-index: 1; border-top: 1px solid var(--border) }
@@ -300,33 +290,31 @@ h1 span {
   padding-block: 1.65rem;
   border-bottom: 1px solid var(--rule);
 }
-.stats > div { padding: .25rem 0 .25rem clamp(1.3rem, 5vw, 5rem) }
-.stats > div:first-child { padding-left: 0 }
+.stats > div { display: grid; justify-items: center; align-content: center; padding: .25rem .4rem; text-align: center }
 .stats > div + div { border-left: 1px solid var(--border) }
-.stats dt, .role {
+.role {
   font-size: .74rem;
   letter-spacing: .105em;
   font-weight: 550;
   text-transform: uppercase;
   color: var(--muted);
 }
-.stats dt { display: flex; align-items: center; gap: .56rem; text-transform: none; font-size: .92rem; font-weight: 510; letter-spacing: -.015em }
+.stats dt { display: flex; align-items: center; justify-content: center; gap: .5rem; color: var(--muted); line-height: 1.4; font-size: .92rem; font-weight: 510; letter-spacing: -.015em }
 .stats dt .icon { width: 1.15rem; height: 1.15rem; stroke-width: 1.65; color: var(--muted) }
 .stats strong {
   display: block;
-  margin: .6rem 0 0 -.025em;
+  margin: .55rem 0 0;
   font-variant-numeric: tabular-nums;
   font-size: clamp(2.35rem, 3.25vw, 3.1rem);
   font-weight: 620;
   line-height: 1.05;
   letter-spacing: -.065em;
 }
-.data-state { display: flex; justify-content: flex-end; align-items: center; gap: .95rem; margin-top: .6rem; font: 450 .78rem/1.4 Inter,sans-serif; color: var(--faint) }
-#refresh { padding: .5rem .4rem; gap: .42rem; border-radius: .45rem; color: var(--muted) }
-#refresh .icon { width: .9rem; height: .9rem }
-#refresh:disabled { opacity: .7; cursor: progress }
-#refresh:disabled .icon { animation: spin 1s linear infinite }
-@keyframes spin { to { transform: rotate(360deg) } }
+.data-state { display: flex; justify-content: flex-end; align-items: center; gap: .95rem; margin-top: .6rem; font: 450 .78rem/1.4 Inter,sans-serif; color: var(--faint); font-variant-numeric: tabular-nums }
+#status { display: flex; align-items: center; gap: .5rem }
+#status::before { content: ""; width: .38rem; height: .38rem; background: var(--faint); border-radius: 50% }
+#status[data-live="true"]::before { background: #49bd90 }
+[data-theme="light"] #status[data-live="true"]::before { background: #16835d }
 
 /* Sections */
 .section { padding-block: clamp(4rem,6.1vw,6rem); border-bottom: 1px solid var(--rule) }
@@ -346,45 +334,17 @@ h2 {
   background: var(--card);
   overflow: hidden;
 }
-/* The artwork is a studio illustration, independent of the live catalog. */
+/* Empty catalog */
 #games { padding-top: clamp(2.4rem,4vw,4.2rem) }
-.games-cover {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 1.6rem;
-  min-height: clamp(21rem,29vw,27rem);
-  display: flex;
-  align-items: center;
-  background: #080b10;
-  color: #fff;
-  box-shadow: var(--shadow);
+.games-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1rem;
+  padding: 2.25rem 1rem;
 }
-.games-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 70% 50%;
-  z-index: -2;
-  transition: transform 1.4s var(--ease);
-}
-.games-cover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg,#05080dcc, #070a0f70 37%,transparent 68%);
-  box-shadow: inset 0 0 0 1px #ffffff18;
-  border-radius: inherit;
-  z-index: -1;
-}
-.games-cover:has(a:hover) .games-art { transform: scale(1.024) }
-.games-copy { margin: clamp(2rem,4.75vw,4.8rem); max-width: 40% }
-.games-copy h2 { margin-top: 0 }
-.games-copy p { margin: 1.2rem 0 1.8rem; color: #d1d6de; max-width: 35ch; text-wrap: pretty }
-.games-copy .button { color: #080a0d; background: #fff; min-height: 3rem }
-.games-copy .button:hover { background: #dce2ed }
+.games-empty .icon { width: 2.6rem; height: 2.6rem; color: var(--muted); stroke-width: 1.45 }
+.games-empty p { max-width: 34ch; text-wrap: balance }
 .game h3, dialog h3 { font-size: 1.9rem; line-height: 1.2; font-weight: 690; letter-spacing: -.05em }
 .catalog { margin-top: 1.3rem; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(21rem,100%),1fr)); gap: 1rem }
 .game { display: block; padding: 1.75rem; background: var(--panel) }
@@ -408,10 +368,9 @@ h2 {
 .studio figure:hover::after { transform: translateX(100%) }
 .studio figure:hover img { transform: scale(1.045) }
 .studio p:not(.label) { margin-top: 1.15rem; max-width: 47ch; text-wrap: pretty }
-.text-link, .to-top { display: inline-flex; gap: .8rem; align-items: center; font-weight: 600 }
-.text-link { margin-top: 1.35rem; padding: .35rem 0 .5rem; border-bottom: 1px solid var(--faint); font-size: .95rem }
-.text-link .icon, .to-top .icon, .round .icon { transition: transform .3s var(--ease) }
-.text-link:hover .icon { transform: translate(2px,2px) }
+.to-top { display: inline-flex; gap: .8rem; align-items: center; font-weight: 600 }
+.studio .button { margin-top: 1.6rem }
+.to-top .icon, .round .icon { transition: transform .3s var(--ease) }
 .to-top:hover .icon { transform: translateY(-3px) }
 
 /* Team */
@@ -421,15 +380,7 @@ h2 {
 .member:focus-visible .portrait img { filter: grayscale(0) }
 .member:is(:hover,:focus-visible) .round .icon, .social:is(:hover,:focus-visible) .round .icon { transform: translate(1px,-1px) }
 .member .portrait { isolation: isolate }
-.member .portrait::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  box-shadow: inset 0 0 0 1px #ffffff0f;
-  border-radius: inherit;
-  pointer-events: none;
-}
+
 @keyframes open-profile { from { opacity: .35; transform: translateY(9px) scale(.98) } }
 dialog[open] { animation: open-profile .24s var(--ease); box-shadow: 0 24px 110px #0006; border-radius: 1.4rem }
 .profile-photo img { animation: arrive .33s var(--ease) }
@@ -441,10 +392,19 @@ dialog[open] { animation: open-profile .24s var(--ease); box-shadow: 0 24px 110p
 .member { display: block; width: 100%; text-align: left }
 .member, .game { transition: transform .38s var(--ease), border-color .25s var(--ease), background .25s }
 .portrait { display: block; aspect-ratio: 1.08; overflow: hidden; position: relative; background: var(--raised) }
-.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; filter: grayscale(1); transition: transform .7s var(--ease), filter .5s }
+.portrait img, .profile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+.portrait img { position: absolute; inset: 0; filter: grayscale(1); transition: transform .7s var(--ease), filter .5s }
 .portrait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 78%, #0004) }
-.portrait [src*="cookie"] { object-position: 0 63% }
-.portrait [src*="vyrn"] { object-position: 50% 45%; filter: grayscale(1) brightness(1.6) }
+:is(.portrait,.profile-photo) [src*="cookie"] { object-position: 50% 63% }
+:is(.portrait,.profile-photo) [src*="rik"] { scale: 1.12; object-position: 50% 40% }
+:is(.portrait,.profile-photo) [src*="vyrn"] { scale: 1.08; object-position: 50% 55% }
+.portrait [src*="vyrn"] { filter: grayscale(1) brightness(1.6) }
 .portrait [src*="sleep"] { filter: grayscale(1) brightness(1.2) }
 .bio { display: grid; align-items: center; grid-template-columns: 1fr auto; gap: .54rem; padding: 1.35rem }
 .bio .role { grid-column: 1/-1 }
@@ -459,8 +419,7 @@ dialog { padding: 0; width: min(28rem,100% - 2rem); color: var(--ink); max-heigh
 dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
 .close { position: absolute; z-index: 1; right: .9rem; top: .9rem; border: 1px solid #ffffff45; background: #0a0a0acc; color: white }
 .close:hover { background: #1a1a1a }
-.profile-photo { background: #090909 }
-.profile-photo img { width: 100%; height: min(28rem, 59svh); object-fit: contain }
+.profile-photo { height: min(28rem, 59svh, 100vw - 2rem); overflow: hidden; background: var(--raised) }
 .profile-caption, .switch-person { display: flex; align-items: center; justify-content: space-between; gap: .5rem }
 .profile-caption { padding: 1.3rem }
 .profile-caption h3 { margin-top: .4rem }
@@ -526,7 +485,7 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
 [data-view="tree"] .leadership .member {
   display: flex;
   align-items: center;
-  padding: .5rem;
+  padding: 0;
   border-radius: 1rem;
   background: var(--panel);
   border-color: var(--wire);
@@ -536,7 +495,7 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
   border-color: color-mix(in srgb,var(--ink) 65%, var(--bg));
   box-shadow: 0 0 24px var(--grid),inset 0 0 18px var(--grid);
 }
-[data-view="tree"] .leadership .portrait { width: 4.7rem; aspect-ratio: 1; flex: none; border-radius: .61rem }
+[data-view="tree"] .leadership .portrait { width: 4.7rem; aspect-ratio: 1; flex: none; align-self: stretch; border-radius: 0 }
 [data-view="tree"] .leadership .bio { padding: .3rem .75rem .3rem 1.14rem; width: 100%; gap: .3rem }
 [data-view="tree"] .leadership .bio .role { grid-column: 1; font-size: .68rem }
 [data-view="tree"] .leadership .round { grid-row: 1/3; grid-column: 2 }
@@ -679,7 +638,7 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
     display: flex;
     align-items: center;
     gap: .83rem;
-    padding: .4rem;
+    padding: 0;
     border-radius: .8rem;
     overflow: visible;
   }
@@ -708,7 +667,7 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
     right: calc(-1 * var(--arm) - 1px);
   }
   [data-view="tree"] .staff .branch-members::before { right: calc(-1 * var(--arm)) }
-  [data-view="tree"] .branch .portrait { aspect-ratio: 1; width: min(31%,3.4rem); border-radius: .46rem; flex-shrink: 0 }
+  [data-view="tree"] .branch .portrait { aspect-ratio: 1; width: min(33%,3.7rem); border-radius: .76rem 0 0 .76rem; flex-shrink: 0; align-self: stretch }
   [data-view="tree"] .branch .bio { padding: .3rem 0; text-align: left }
   [data-view="tree"] .branch .bio strong { font-size: 1.19rem }
 }
@@ -725,7 +684,7 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
   [data-view="tree"] .branch .bio strong { font-size: clamp(.9rem,3.9vw,1.17rem) }
 }
 @media (max-width: 23rem) {
-  [data-view="tree"] .branch .member { gap: .32rem; padding: .25rem }
+  [data-view="tree"] .branch .member { gap: .32rem; padding: 0 }
   [data-view="tree"] .branch .bio strong { font-size: .82rem }
 }
 /* Community */
@@ -797,9 +756,8 @@ footer .brand img { width: 1.33em }
   nav a { padding-inline: .78rem }
   .hero-content { min-height: 33rem }
   .summary { max-width: 26rem }
-  .stats > div { padding-left: 3.5vw }
   .bio { padding: 1rem }
-  .actions .button { font-size: .86rem; gap: .9rem; padding-inline: 1.06rem }
+  .button:not(.discord) { font-size: .86rem; gap: .9rem; padding-inline: 1.06rem }
   .people { gap: .85rem }
 }
 @media (max-width: 62rem) {
@@ -812,8 +770,7 @@ footer .brand img { width: 1.33em }
   h1 { font-size: 7.9vw }
   .summary { max-width: 40vw }
   .actions { gap: .6rem }
-  .actions .button { padding-inline: .88rem; gap: .7rem; font-size: .8rem; min-height: 3.15rem }
-  .stats > div { padding-left: 3vw }
+  .button:not(.discord) { padding-inline: 1rem; gap: .7rem; font-size: .84rem; min-height: 3rem }
   .stats dt { font-size: .84rem; gap: .45rem }
   .people { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem }
   .bio strong { font-size: 1.6rem }
@@ -851,24 +808,19 @@ footer .brand img { width: 1.33em }
   .summary { max-width: 27rem; line-height: 1.6; margin: auto }
   .emblem { position: relative; width: min(106%, 29rem); align-self: center; top: 0; left: 0; transform: none; margin: .45rem 0 1.3rem }
   .actions { margin-top: 1.5rem; justify-content: center }
-  .actions .button { font-size: clamp(.76rem, 3.2vw, .88rem); gap: .55rem; padding-inline: .8rem; min-height: 3.1rem }
-  .actions .icon:last-child { width: .94rem; height: .94rem }
+  .button:not(.discord) { gap: .62rem }
+  .button:not(.discord) .icon:last-child { width: 1rem; height: 1rem }
   .metrics { margin-top: .5rem }
   .stats { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0 }
-  .stats > div { padding: 1.2rem }
-  .stats > div:nth-child(odd) { border-left: none; padding-left: .45rem }
+  .stats > div { padding: 1.2rem .5rem }
+  .stats > div:nth-child(odd) { border-left: none }
   .stats > div:nth-child(n+3) { border-top: 1px solid var(--border) }
   .stats strong { font-size: 2.3rem; margin-block: .7rem 0 }
   .data-state { font-size: .69rem; gap: .62rem }
-  #refresh { min-height: 2.3rem }
   .section-head { margin-bottom: 1.5rem }
-  .games-cover { min-height: clamp(26rem,105vw,32rem); align-items: end; border-radius: 1.15rem }
-  .games-art { height: 68%; object-position: 80% 45% }
-  .games-cover::before { background: linear-gradient(transparent 25%,#080b10 66%) }
-  .games-copy { max-width: none; margin: 1.55rem; padding-top: 11rem }
-  .games-copy p { font-size: .92rem; line-height: 1.5; margin: .7rem 0 1.1rem }
-  .games-copy .button { font-size: .83rem; min-height: 2.8rem; padding: .6rem 1rem }
-  #games { padding-top: 1.65rem }
+  #games { padding-top: 2.1rem }
+  #games .section-head { flex-wrap: wrap; gap: 1rem }
+  .games-empty { padding-block: 1.5rem .75rem }
   .section { padding-block: 3.5rem }
   .label { font-size: .69rem }
   h2 { font-size: clamp(2.6rem, 10.65vw, 4rem); margin-top: .8rem }
@@ -904,10 +856,11 @@ footer .brand img { width: 1.33em }
   .filters { width: 100%; justify-content: space-between; gap: 0 }
   .filters button { font-size: clamp(.69rem,2.95vw,.81rem); padding-inline: .31rem }
   .summary { font-size: .97rem; max-width: 23.5rem }
-  .stats > div { padding: 1.15rem .92rem }
+  .stats > div { padding: 1.15rem .45rem }
   .stats dt { font-size: .8rem }
   .stats dt .icon { width: 1rem; height: 1rem }
-  .actions .button { flex: 1; padding-inline: .4rem; gap: .42rem }
+  .actions .button { flex: 1 }
+  .button:not(.discord) { font-size: .8rem; padding-inline: .87rem }
 }
 @media (min-width: 74rem) and (max-height: 51rem) {
   .hero-content { padding-block: 3rem; min-height: max(32rem,68svh) }
@@ -921,7 +874,8 @@ footer .brand img { width: 1.33em }
   .bio .round { display: none }
   h1 { font-size: 15vw }
   .actions { flex-direction: column }
-  .stats > div, .bio { padding: .83rem .68rem }
+  .stats > div { padding: 1rem .25rem }
+  .bio { padding: .83rem .68rem }
   .stats dt { font-size: .73rem }
   .social { font-size: .72rem; gap: .4rem }
   .social strong { font-size: 1rem; letter-spacing: -.05em }
@@ -979,7 +933,7 @@ footer .brand img { width: 1.33em }
   font-size: .88rem;
   line-height: 1.6;
 }
-.apply-note .icon { margin-top: .13rem; color: var(--ink) }
+.apply-note .icon { margin-top: .1rem; color: var(--ink) }
 #application {
   display: grid;
   gap: 1.42rem;
@@ -1075,7 +1029,6 @@ footer .brand img { width: 1.33em }
 .periods input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px }
 .submit-row { display: flex; gap: 1.35rem; align-items: center; justify-content: space-between }
 .submit-row p { font-size: .81rem; max-width: 29ch; color: var(--muted); line-height: 1.5 }
-.submit-row .button { min-height: 3.15rem; gap: .95rem; padding-inline: 1.2rem }
 #application button:disabled { opacity: .65; cursor: wait }
 #application output:empty { display: none }
 #application output { font-size: .93rem; line-height: 1.5; overflow-wrap: anywhere }

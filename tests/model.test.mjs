@@ -16,6 +16,10 @@ test('reproducible glTF 2.0 binary with the two parts and no external resources'
   assert.equal(binary.readUInt32LE(8),binary.length);
   assert.equal(doc.buffers[0].uri, undefined);
   assert.equal(doc.buffers[0].byteLength,binary.length-28-header);
+  for (const {pbrMetallicRoughness: material} of doc.materials) {
+    assert.equal(material.metallicFactor,0);
+    assert.ok(material.roughnessFactor >= .5);
+  }
   assert.deepEqual(doc.meshes.map(m=>m.name),['Frame','Chevron']);
   assert.deepEqual(doc.meshes.map(m=>m.extras.outlines.length),[2,1]);
 });

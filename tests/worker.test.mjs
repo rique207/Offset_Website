@@ -57,17 +57,19 @@ test('short cache, concurrent requests, retry cooldown and stale data window', a
   }, () => now);
   await Promise.all([read(),read(),read()]);
   assert.equal(calls,1);
-  now = 59000;
+  now = 24_999;
   assert.equal((await read()).members,15);
   assert.equal(calls,1);
-  now = 61000;
+  now = 30_000;
   assert.deepEqual(await read(), {updated:0,members:15,stale:true});
   now += 1000;
   await read();
   assert.equal(calls,2);
-  now = 31*60000;
+  now = 29 * 60_000;
+  assert.equal((await read()).stale,true);
+  now = 31 * 60_000;
   assert.equal(await read(),null);
-  assert.equal(calls,3);
+  assert.equal(calls,4);
 });
 
 const code = await bundle();
@@ -106,9 +108,17 @@ test('every local image, script, style and fragment resolves to its own target',
   for (const [,id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'), id);
   assert.doesNotMatch(html,/<script(?! src="\/)|\son[a-z]+\s*=|style=/i);
 });
-test('five categories, eight members and four official destinations', async () => {
+test('icons scale to their containers and the empty catalog uses an hourglass', async () => {
   const html = await (await request('/')).text();
-  for (const id of ['home','games','about','team','community']) assert.ok(html.includes('id="'+id+'"'));
+  const icons = [...html.matchAll(/<svg class="icon"[^>]*>/g)];
+  assert.ok(icons.length > 0);
+  for (const [tag] of icons) assert.match(tag, /viewBox="0 0 24 24"/);
+  assert.match(html, /href="#i-hourglass"/);
+  assert.doesNotMatch(html, /id="refresh"|class="traces"|games-art/);
+});
+test('six sections, eight members and four official destinations', async () => {
+  const html = await (await request('/')).text();
+  for (const id of ['home','games','about','team','community','apply']) assert.ok(html.includes('id="'+id+'"'));
   assert.deepEqual([...html.matchAll(/class="role">([^<]+)<\/span><strong>([^<]+)/g)].map(([,role,name])=>name+'/'+role),[
     'Vyrn/Founder','Rik/Co-Owner','Husky/Developer','Byte/Developer','Sweetyz/Developer','Sleep/Developer','BaianoRaro/Staff','Cookie/Staff'
   ]);

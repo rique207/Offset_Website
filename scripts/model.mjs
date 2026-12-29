@@ -70,21 +70,18 @@ function sculpt(paths) {
   const geometry=[];
   const vertex = v => geometry.push(...v);
   const shape = (offset) => paths.map((p,i)=>ring(p,offset,i>0));
-  const faces=shape(6);
+  const radius=13;
+  const faces=shape(radius);
   cap(faces,54,vertex);
   cap(faces,-54,vertex);
 
-  // Continuous normals on the rolled edges, a recessed seam and a rear lip.
+  // A single molded shell with a smooth quarter-round at each face.
   const profile=[];
-  for(let i=0;i<=6;i++){
-    const angle=(6-i)*Math.PI/12;
-    profile.push([6*(1-Math.cos(angle)),48+6*Math.sin(angle),angle]);
-  }
-  profile.push([0,35,0],[1,33,-.7],[3,32,-1.2],[3,29,0],[1,28,1.2],[0,26,.7],[0,24,0],
-    [0,-31,0],[2,-33,-.8],[2,-37,0],[0,-39,.8],[0,-41,0]);
-  for(let i=0;i<=6;i++){
-    const angle=-i*Math.PI/12;
-    profile.push([6*(1-Math.cos(angle)),-48+6*Math.sin(angle),angle]);
+  for(const sign of [1,-1]){
+    for(let i=0;i<=8;i++){
+      const angle=(sign===1 ? 8-i : -i)*Math.PI/16;
+      profile.push([radius*(1-Math.cos(angle)),sign*(54-radius)+radius*Math.sin(angle),angle]);
+    }
   }
   let last;
   for(const [offset,z,angle] of profile) {
@@ -111,9 +108,9 @@ export function buildMark() {
   for (const [i,path] of [frame,chevron].entries()) {
     const {vertices,outlines}=sculpt(path);
     const name=i?'Chevron':'Frame';
-    const metal = i === 1 ? .54 : .84;
+    const color = i ? [.54,.59,.68,1] : [.87,.90,.96,1];
     doc.nodes.push({name,mesh:i});
-    doc.materials.push({name:i?'Titanium':'Platinum',pbrMetallicRoughness:{baseColorFactor:[metal,metal,metal,1],metallicFactor:.92,roughnessFactor:.24}});
+    doc.materials.push({name:i?'Mist polymer':'Ivory polymer',pbrMetallicRoughness:{baseColorFactor:color,metallicFactor:0,roughnessFactor:.62}});
     doc.bufferViews.push({buffer:0,byteOffset:length,byteLength:vertices.byteLength,byteStride:24,target:34962});
     const min=[Infinity,Infinity,Infinity], max=[-Infinity,-Infinity,-Infinity];
     for(let v=0;v<vertices.length;v+=6)for(let j=0;j<3;j++){

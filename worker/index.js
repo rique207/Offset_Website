@@ -2,7 +2,9 @@
 const assets = /* packaged files */ {};
 const groupId = 244968556;
 const apiBase = 'https://games.roblox.com';
-const maxAge = 60_000;
+// Leave margin for network latency between the client's 30-second polls.
+const maxAge = 25_000;
+const staleWindow = 30 * 60_000;
 const responseHeaders = {
   'Content-Security-Policy': "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://formsubmit.co; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'",
   'X-Content-Type-Options': 'nosniff',
@@ -68,7 +70,7 @@ export function cachedStats(load = getStats, now = Date.now) {
   return async function () {
     if (lastGood && now() - lastGood.updated < maxAge) return lastGood;
     if (running) return running;
-    const backup = () => lastGood && now() - lastGood.updated < 30 * maxAge ? { ...lastGood, stale: true } : null;
+    const backup = () => lastGood && now() - lastGood.updated < staleWindow ? { ...lastGood, stale: true } : null;
     if (now() < retryAfter) return backup();
     running = Promise.resolve().then(load).then(result => {
       lastGood = result;

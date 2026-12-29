@@ -26,9 +26,7 @@ const vertexSource = `#version 300 es
   uniform vec3 translation;
   out vec3 world;
   out vec3 normal;
-  out vec3 local;
   void main(){
-    local=pos;
     world=rotation*pos+translation;
     normal=rotation*norm;
     gl_Position=vec4(world.x/565.,world.y/465.,-world.z/1000.,1.-world.z/2650.);
@@ -38,60 +36,28 @@ const fragmentSource = `#version 300 es
   precision highp float;
   in vec3 world;
   in vec3 normal;
-  in vec3 local;
   uniform float part;
   uniform float phase;
   uniform float daylight;
   uniform mat3 rotation;
   out vec4 pixel;
 
-  float softbox(float u, float center, float w) {
-    float k=(u-center)/w;
-    return exp(-k*k);
-  }
-  float studio(vec3 ray) {
-    float t=ray.x*.77+ray.y*.63+.12*sin(phase*.55);
-    float side=.062+.06*max(0.,ray.y)+.12*abs(ray.z);
-    side+=.57*softbox(t,-.43,.24)+.84*softbox(t,.73,.093);
-    side+=.47*softbox(ray.y,.1,.085)+.43*softbox(ray.x,.24,.12);
-    side+=.78*softbox(ray.z,-.42,.037);
-    return side;
-  }
-
   void main(){
     vec3 n=normalize(normal);
     vec3 eye=normalize(vec3(0.,0.,2650.)-world);
-    vec3 ray=reflect(-eye,n);
-    float front=clamp(dot(n,rotation[2]),0.,1.);
-    float glancing=pow(1.-max(0.,dot(n,eye)),3.);
-    float u=dot(world.xy,vec2(.00107,-.00062));
-    u+=.30*(ray.x-ray.y)+.055*sin(.71*phase);
-    // Large studio strip lights reflected in the satin front and the bevels.
-    float face=.80+.20*softbox(u,-.50,.27)-.22*softbox(u,-.12,.16)
-                    +.26*softbox(u,.095,.16)-.31*softbox(u,.42,.20)
-                    +.22*softbox(u,.70,.18);
-    face+=.08*(world.y/320.);
-    face-=part*(.17+.10*softbox(u,.05,.19));
-    face=mix(face,.86-face*.76,daylight);
-    float sweep=fract(phase*.126+.06)*2.4-1.25;
-    face+=.17*softbox(u,sweep,.09)+.08*softbox(u,sweep,.022);
-    float light=studio(ray);
-    float thickness=local.z;
-    float channel=1.-smoothstep(1.,3.,abs(thickness-30.5));
-    float stepBack=1.-smoothstep(1.,3.,abs(thickness+35.));
-    float side=light*.54+.055;
-    side+=.24*smoothstep(32.,40.,thickness);
-    side-=.06*smoothstep(0.,40.,-thickness);
-    side*=1.-.82*max(channel,stepBack);
-    side+=.22*softbox(thickness,26.,.85);
-    float edge=.23+light*.70+.34*glancing;
-    edge+=.55*softbox(front,.78,.08)+.4*softbox(front,.17,.09);
-    float rolled=smoothstep(47.95,49.45,abs(thickness));
-    float shade=mix(side,edge,rolled);
-    shade=mix(shade,face,smoothstep(.88,.999,front));
-    float glint=softbox(u,sweep,.05)*rolled*(1.-smoothstep(.94,.999,front));
-    shade+=glint*.75;
-    pixel=vec4(vec3(clamp(shade,.025,1.)),1.);
+    // Diffuse polymer, a wide softbox and a subtle edge highlight.
+    vec3 key=normalize(vec3(-.54+.09*sin(phase*.55),.79,.66));
+    float diffuse=max(0.,dot(n,key));
+    float front=max(0.,dot(n,rotation[2]));
+    float fill=.43+.11*n.y+.055*world.y/320.;
+    float illumination=fill+.42*diffuse+.10*front;
+    float highlight=pow(max(0.,dot(n,normalize(key+eye))),18.);
+    float rim=pow(1.-clamp(dot(n,eye),0.,1.),3.);
+    vec3 ivory=mix(vec3(.94,.955,.985),vec3(.72,.76,.83),part);
+    vec3 ink=mix(vec3(.11,.13,.17),vec3(.245,.275,.33),part);
+    vec3 base=mix(ivory,ink,daylight);
+    vec3 color=base*illumination + vec3(.91,.95,1.)*(.078*highlight+.045*rim);
+    pixel=vec4(color,1.);
   }`;
 
 function gpu(canvas,parts) {
@@ -142,7 +108,6 @@ function gpu(canvas,parts) {
 // This keeps actual parallax and open sides on devices with GPU restrictions.
 function software(canvas,parts) {
   const ctx=canvas.getContext('2d');
-  const grayscale=n=>'rgb('+n+' '+n+' '+n+')';
   return (r,offsets,phase,light)=>{
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -157,12 +122,14 @@ function software(canvas,parts) {
       const offset=230*(r[6]-r[7]) + Math.sin(phase*.71)*55;
       const gradient=(stops)=>{
         const g=ctx.createLinearGradient(-420-offset,260,420-offset,-260);
-        for(const [i,n] of stops) g.addColorStop(i,grayscale(n));
+        for(const [i,n] of stops) g.addColorStop(i,n);
         return g;
       };
-      const shell=gradient([[0,70],[.14,210],[.24,40],[.43,13],[.64,110],[.73,30],[1,137]]);
-      const bevel=gradient([[0,222],[.23,65],[.46,255],[.71,80],[.95,255],[1,162]]);
-      const face=gradient([[0,221],[.13,255],[.38,162],[.61,255],[.87,136],[1,223]].map(([k,n])=>[k,light?230-n*.8:n-index*47]));
+      const shell=gradient(light ? [[0,'#383d47'],[1,'#0d1016']] : [[0,'#989fad'],[1,'#656b76']]);
+      const bevel=gradient(light ? [[0,'#535b69'],[1,'#191d26']] : [[0,'#f8faff'],[1,'#98a0ac']]);
+      const palette=light ? (index ? ['#596072','#2e3440'] : ['#333846','#151923'])
+                          : (index ? ['#d6dce7','#9ea6b6'] : ['#fafcff','#d8dfeb']);
+      const face=gradient([[0,palette[0]],[1,palette[1]]]);
       function drawLayer(z,fill,stroke,width) {
         ctx.beginPath();
         for(const loop of rings){
@@ -179,10 +146,9 @@ function software(canvas,parts) {
         ctx.strokeStyle=stroke;
         ctx.stroke();
       }
-      drawLayer(-54,shell,bevel,8);
-      for(let z=-50;z<51;z+=4)drawLayer(z,shell,z===30 || z===-34 ? '#191919' : shell,8);
-      drawLayer(51,bevel,bevel,10);
-      drawLayer(54,face,bevel,3);
+      for(let z=-49;z<44;z+=6)drawLayer(z,shell,shell,20);
+      drawLayer(46,bevel,bevel,17);
+      drawLayer(54,face,bevel,4);
     }
   };
 }
@@ -253,7 +219,6 @@ async function mount() {
   function play(){
     cancelAnimationFrame(frame);
     last=0;
-    stage.classList.toggle('paused',reduceMotion||!visible||document.hidden);
     if(!reduceMotion && visible && !document.hidden)frame=requestAnimationFrame(animate);
   }
   function resize(){
