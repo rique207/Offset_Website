@@ -1,5 +1,23 @@
+// Calendar dates stay in the applicant's local time zone, including near midnight.
+export function localDate(now = new Date()) {
+  const pad = number => String(number).padStart(2, '0');
+  return [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-');
+}
+
+export function ageOn(birthdate, today = localDate()) {
+  if (typeof birthdate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(birthdate) || birthdate > today) return null;
+  const [year, month, day] = birthdate.split('-').map(Number);
+  const date = new Date(birthdate + 'T00:00:00Z');
+  if (!year || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== birthdate) return null;
+  const [currentYear, currentMonth, currentDay] = today.split('-').map(Number);
+  const birthdayAhead = month > currentMonth || (month === currentMonth && day > currentDay);
+  return currentYear - year - Number(birthdayAhead);
+}
+
 // FormSubmit accepts AJAX directly from the page. Never retry a POST automatically.
-export async function submitApplication({player, discord, period, reason, strength, scenario}, send = fetch) {
+export async function submitApplication({player, discord, birthdate, period, reason, strength, scenario}, send = fetch, today = localDate()) {
+  const age = ageOn(birthdate, today);
+  if (age === null) return 'birthdate';
   if (typeof player !== 'string' || typeof discord !== 'string' ||
       !/^[A-Za-z0-9_]{3,20}$/.test(player) ||
       !/^@?[a-zA-Z0-9_.]{2,32}$/.test(discord) ||
@@ -16,6 +34,8 @@ export async function submitApplication({player, discord, period, reason, streng
       _subject: 'Offset Staff Application - ' + player,
       'Roblox username': player,
       'Discord username': discord.replace(/^@/, ''),
+      'Date of birth (YYYY-MM-DD)': birthdate,
+      'Current age': String(age),
       'Most active (local time)': period,
       'Motivation': reason.trim(),
       'What sets me apart': strength.trim(),

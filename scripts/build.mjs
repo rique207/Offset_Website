@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const root = new URL('../', import.meta.url);
 const files = [
   'index.html', 'site.css', 'theme.js', 'site.js', 'apply.js',
-  'emblem.js', 'brand/offset.glb', 'brand/offset.bin', 'brand/logo.webp', 'brand/mark.svg', 'brand/offset-brand.webp', 'brand/offset-logo.png', 'brand/stars.svg',
+  'emblem.js', 'brand/offset.glb', 'brand/offset.bin', 'brand/logo.webp', 'brand/mark.svg', 'brand/offset-brand.webp', 'brand/offset-logo.png', 'brand/stars.svg', 'brand/eclipse.webp',
   'team/baianoraro.webp', 'team/byte.webp', 'team/cookie.webp', 'team/husky.webp',
   'team/rik.webp', 'team/sleep.webp', 'team/sweetyz.webp', 'team/vyrn.webp',
   'fonts/inter-latin.woff2', 'fonts/OFL.txt',

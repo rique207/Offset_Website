@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { submitApplication } from '../public/apply.js';
+import { ageOn, localDate, submitApplication } from '../public/apply.js';
 
-const fields = { player:'Test123', discord:'@test.user', period:'Evening', reason:'Motivation', strength:'Experience', scenario:'Solution' };
+const fields = { player:'Test123', discord:'@test.user', birthdate:'2003-10-25', period:'Evening', reason:'Motivation', strength:'Experience', scenario:'Solution' };
 
 test('staff form accepts confirmed responses and sends only application fields', async () => {
   for (const success of [true, 'true']) {
     let calls = 0;
-    const code = await submitApplication({...fields, extra:'ignored'}, async (url, opts) => {
+    const code = await submitApplication({...fields, age:999, extra:'ignored'}, async (url, opts) => {
       calls++;
       assert.equal(url, 'https://formsubmit.co/ajax/offset.roblox@gmail.com');
       assert.equal(opts.method, 'POST');
@@ -17,13 +17,15 @@ test('staff form accepts confirmed responses and sends only application fields',
         _subject: 'Offset Staff Application - Test123',
         'Roblox username': fields.player,
         'Discord username': 'test.user',
+        'Date of birth (YYYY-MM-DD)': fields.birthdate,
+        'Current age': '22',
         'Most active (local time)': fields.period,
         'Motivation': fields.reason,
         'What sets me apart': fields.strength,
         'Conflict resolution': fields.scenario
       });
       return Response.json({success});
-    });
+    }, '2026-10-24');
     assert.equal(calls, 1);
     assert.equal(code, null);
   }
@@ -58,5 +60,23 @@ test('each local activity period is included in the application', async () => {
       return Response.json({success:true});
     });
     assert.equal(code, null);
+  }
+});
+
+test('age counts completed years on the local calendar including leap days', () => {
+  assert.equal(localDate(new Date(2026, 0, 1, 0, 5)), '2026-01-01');
+  assert.equal(localDate(new Date(2026, 11, 31, 23, 55)), '2026-12-31');
+  assert.equal(ageOn('2003-10-25','2026-10-24'),22);
+  assert.equal(ageOn('2003-10-25','2026-10-25'),23);
+  assert.equal(ageOn('2003-10-25','2026-10-26'),23);
+  assert.equal(ageOn('2004-02-29','2024-02-29'),20);
+  assert.equal(ageOn('2004-02-29','2025-02-28'),20);
+  assert.equal(ageOn('2004-02-29','2025-03-01'),21);
+  assert.equal(ageOn('2026-01-01','2026-01-01'),0);
+});
+
+test('missing, future and impossible birth dates are rejected before sending', async () => {
+  for (const birthdate of [undefined, '', 'not-a-date', '2026-12-30', '2001-02-29', '2000-04-31', '0000-01-01']) {
+    assert.equal(await submitApplication({...fields, birthdate}, () => assert.fail(), '2026-12-29'), 'birthdate');
   }
 });
