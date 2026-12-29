@@ -214,33 +214,18 @@ html:not([data-theme="light"]) .theme .icon:last-child, [data-theme="light"] .th
 .emblem canvas, .traces { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 .emblem canvas { filter: drop-shadow(0 18px 16px #0006) }
 .emblem .fallback { position: absolute; width: 71%; left: 14.5%; top: 19% }
-.emblem.ready .fallback, .emblem:not(.ready) .motion-switch { display: none }
-.traces { stroke-width: .85; fill: none; stroke: currentColor; color: var(--ink); overflow: visible }
-.halo { opacity: .095 }
-.ticks { opacity: .27; stroke-dasharray: .24 8.76; stroke-width: 4; transform-origin: center; animation: spin 130s linear infinite }
-.crosses { stroke-width: 1.1; opacity: .56 }
-.spark, .trail { stroke-linecap: round; animation: sweep 14s linear infinite }
-.spark { stroke-dasharray: .22 999.78; stroke-width: 4; filter: drop-shadow(0 0 5px currentColor) }
-.trail { stroke-dasharray: 56 944; opacity: .56 }
-@keyframes sweep { from { stroke-dashoffset: 80 } to { stroke-dashoffset: 1080 } }
-.emblem.paused .traces * { animation-play-state: paused }
-.motion-switch {
-  position: absolute;
-  right: 5.5%;
-  bottom: 5%;
-  width: 2.35rem;
-  height: 2.35rem;
-  justify-content: center;
-  align-items: center;
-  border-radius: 50%;
-  color: var(--muted);
-  background: var(--card);
-  border: 1px solid var(--border);
-  transition: background .3s, color .3s;
+.emblem.ready .fallback { display: none }
+.traces { fill: none; stroke: currentColor; color: var(--ink) }
+.traces > ellipse { stroke-width: .8; opacity: .19 }
+.spark {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: .1 999.9;
+  opacity: .8;
+  animation: sweep 18s linear infinite;
 }
-.motion-switch .icon { width: 1rem; height: 1rem; stroke-width: 2.5 }
-.motion-switch:hover { color: var(--ink); background: var(--selected) }
-.motion-switch[aria-pressed="true"] .icon:first-child, .motion-switch[aria-pressed="false"] .icon:last-child { display: none }
+@keyframes sweep { from { stroke-dashoffset: 80 } to { stroke-dashoffset: 1080 } }
+.emblem.paused .spark { animation-play-state: paused }
 [data-theme="light"] .emblem::before { background: radial-gradient(ellipse closest-side, #0001, transparent 95%) }
 [data-theme="light"] .emblem::after { opacity: .16 }
 [data-theme="light"] .emblem canvas { filter: drop-shadow(0 14px 12px #0002) }

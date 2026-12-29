@@ -8,7 +8,7 @@ Os contornos externos e internos estão em [scripts/model.mjs](../scripts/model.
 
 ## Movimento e acessibilidade
 
-O [renderizador](../public/emblem.js) carrega o próprio GLB e usa WebGL 2 para calcular projeção, profundidade e reflexos a cada quadro. O cursor controla a inclinação com amortecimento. Há uma entrada curta, flutuação leve, reflexo móvel e uma órbita discreta. O controle no canto da peça permite pausar e retomar o movimento. A animação começa pausada com a preferência de movimento reduzido e para quando o modelo não está visível.
+O [renderizador](../public/emblem.js) carrega o próprio GLB e usa WebGL 2 para calcular projeção, profundidade e reflexos a cada quadro. O cursor controla a inclinação com amortecimento. Há uma entrada curta, flutuação leve, reflexo móvel e uma órbita discreta. Um ponto percorre a elipse fina ao redor do símbolo. A animação respeita a preferência de movimento reduzido do sistema e para quando o modelo não está visível.
 
 Sem WebGL, o navegador projeta os contornos incluídos no mesmo arquivo em Canvas 2D, com iluminação simplificada. Se o arquivo não carregar, a página conserva a marca plana original. Em telas de toque o movimento autônomo evita interferir no gesto de rolagem.
 

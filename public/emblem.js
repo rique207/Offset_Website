@@ -190,7 +190,6 @@ function software(canvas,parts) {
 async function mount() {
   const stage=document.querySelector('.emblem');
   const hero=document.querySelector('.hero');
-  const pause=stage.querySelector('.motion-switch');
   let bytes;
   try {
     const response=await fetch('/brand/offset.bin');
@@ -219,8 +218,8 @@ async function mount() {
   init();
 
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let paused=reduced.matches;
-  let visible=true, frame=0, last=0, phase=0, entrance=paused ? 1 : 0;
+  let reduceMotion=reduced.matches;
+  let visible=true, frame=0, last=0, phase=0, entrance=reduceMotion ? 1 : 0;
   let targetX=0,targetY=0,x=0,y=0,vx=0,vy=0;
   let light=document.documentElement.dataset.theme==='light';
   const clamp=v=>Math.min(1,Math.max(-1,v));
@@ -234,7 +233,7 @@ async function mount() {
   }
   function animate(now){
     frame=0;
-    if(paused||!visible||document.hidden)return;
+    if(reduceMotion||!visible||document.hidden)return;
     const idle=entrance===1 && Math.abs(x-targetX)+Math.abs(y-targetY)<.002;
     if(last && now-last < (idle ? 32 : 15)){frame=requestAnimationFrame(animate);return}
     const dt=last ? Math.min(.055,(now-last)/1000) : 1/60;
@@ -254,10 +253,8 @@ async function mount() {
   function play(){
     cancelAnimationFrame(frame);
     last=0;
-    stage.classList.toggle('paused',paused||!visible||document.hidden);
-    if(!paused && visible && !document.hidden)frame=requestAnimationFrame(animate);
-    pause.setAttribute('aria-label',paused?'Play logo motion':'Pause logo motion');
-    pause.setAttribute('aria-pressed',String(paused));
+    stage.classList.toggle('paused',reduceMotion||!visible||document.hidden);
+    if(!reduceMotion && visible && !document.hidden)frame=requestAnimationFrame(animate);
   }
   function resize(){
     const ratio=Math.min(2,Math.max(1.25,window.devicePixelRatio||1));
@@ -269,17 +266,16 @@ async function mount() {
   }
   function reset(){targetX=targetY=0}
   hero.addEventListener('pointermove',event=>{
-    if(paused||event.pointerType==='touch')return;
+    if(reduceMotion||event.pointerType==='touch')return;
     const rect=hero.getBoundingClientRect();
     targetX=clamp((event.clientX/rect.width-.58)*2.4);
     targetY=clamp(((event.clientY-rect.top)/rect.height-.5)*2);
   }, {passive:true});
   hero.addEventListener('pointerleave',reset);
   window.addEventListener('blur',reset);
-  pause.addEventListener('click',()=>{paused=!paused;play()});
-  reduced.addEventListener('change',()=>{
-    paused=reduced.matches;
-    if(paused){x=y=vx=vy=phase=0;entrance=1;reset();paint()}
+  reduced.addEventListener('change',event=>{
+    reduceMotion=event.matches;
+    if(reduceMotion){x=y=vx=vy=phase=0;entrance=1;reset();paint()}
     play();
   });
   new ResizeObserver(resize).observe(stage);
