@@ -1,0 +1,211 @@
+'use strict';
+
+const $ = selector => document.querySelector(selector);
+const all = selector => Array.from(document.querySelectorAll(selector));
+
+function navigation() {
+  const menu = $('.menu');
+  const nav = $('#navigation');
+  const theme = $('.theme');
+  const links = all('nav a');
+  const sections = links.map(link => $(link.hash));
+  const back = $('.back');
+  const bar = $('.topbar');
+  const mobile = matchMedia('(max-width: 54rem)');
+
+  function setOpen(open) {
+    nav.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  }
+  menu.addEventListener('click', () => {
+    const opening = !nav.classList.contains('open');
+    setOpen(opening);
+    if (opening) links[0].focus({ preventScroll: true });
+  });
+  mobile.addEventListener('change', () => setOpen(false));
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      setOpen(false);
+      menu.focus();
+    }
+  });
+  document.addEventListener('focusin', event => {
+    if (!bar.contains(event.target)) setOpen(false);
+  });
+
+  function updateThemeLabel() {
+    const light = document.documentElement.dataset.theme === 'light';
+    theme.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+    $('meta[name="theme-color"]').content = light ? '#f8f8f8' : '#080808';
+  }
+  updateThemeLabel();
+  theme.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    updateThemeLabel();
+    try { localStorage.setItem('offset-theme', next); } catch { /* Storage is optional. */ }
+  });
+
+  let current = -1;
+  let pending = false;
+  function trackSection() {
+    pending = false;
+    const threshold = bar.offsetHeight + innerHeight * .25;
+    let index = sections.findLastIndex(section => section.getBoundingClientRect().top <= threshold);
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) index = links.length - 1;
+    back.hidden = !matchMedia('(max-width: 47rem)').matches && scrollY < innerHeight * .66;
+    if (index === current) return;
+    current = index;
+    links.forEach((link, i) => i === index ? link.setAttribute('aria-current','location') : link.removeAttribute('aria-current'));
+  }
+  const schedule = () => {
+    if (!pending) requestAnimationFrame(trackSection);
+    pending = true;
+  };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  new ResizeObserver(schedule).observe(document.body);
+  trackSection();
+}
+
+function roster() {
+  const filters = all('[data-filter]');
+  const people = all('.member');
+  const profile = $('#profile');
+  const account = $('.profile-link');
+  const group = account.href;
+  let selection = people;
+  let index = 0;
+  const layouts = all('[data-layout]');
+  for (const button of layouts) {
+    button.addEventListener('click', () => {
+      const layout = button.dataset.layout;
+      if ($('#team').dataset.view === layout) return;
+      $('#team').dataset.view = layout;
+      layouts.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      filters[0].click();
+    });
+  }
+  for (const button of filters) {
+    button.addEventListener('click', () => {
+      const role = button.dataset.filter;
+      filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      selection = people.filter(card => role === 'all' || role === card.dataset.role);
+      people.forEach(card => { card.hidden = !selection.includes(card); });
+      $('#filter-result').textContent = selection.length + (selection.length === 1 ? ' member' : ' members') + ' shown';
+    });
+  }
+  function show(position) {
+    index = (position + selection.length) % selection.length;
+    const card = selection[index];
+    const image = card.querySelector('img').cloneNode();
+    image.loading = 'eager';
+    image.alt = card.querySelector('strong').textContent;
+    $('.profile-photo').replaceChildren(image);
+    $('#person-name').textContent = image.alt;
+    $('#profile .role').textContent = card.dataset.role;
+    $('.switch-person').hidden = selection.length === 1;
+    const { user, handle } = card.dataset;
+    account.href = user ? 'https://www.roblox.com/users/' + user + '/profile' : group;
+    account.querySelector('span').textContent = user ? '@' + handle + ' on Roblox' : 'Offset Collective on Roblox';
+    if (!profile.open) profile.showModal();
+  }
+  people.forEach(card => card.addEventListener('click', () => show(selection.indexOf(card))));
+  $('.close').addEventListener('click', () => profile.close());
+  $('.previous').addEventListener('click', () => show(index - 1));
+  $('.next').addEventListener('click', () => show(index + 1));
+  profile.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') show(index - 1);
+    if (event.key === 'ArrowRight') show(index + 1);
+  });
+  profile.addEventListener('click', event => {
+    if (event.target !== profile) return;
+    const rect = profile.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) profile.close();
+  });
+}
+
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const exact = new Intl.NumberFormat('en');
+const time = new Intl.DateTimeFormat('en-GB', {hour: '2-digit', minute: '2-digit'});
+const metric = n => n >= 10000 ? compact.format(n) : exact.format(n);
+function showGames(games) {
+  const catalog = $('#catalog');
+  $('#no-games').hidden = games.length > 0;
+  catalog.hidden = games.length === 0;
+  const cards = games.map(game => {
+    const link = document.createElement('a');
+    link.className = 'game';
+    link.href = 'https://www.roblox.com/games/' + encodeURIComponent(game.place);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const image = $('#no-games img').cloneNode();
+    const title = document.createElement('h3');
+    title.textContent = game.name;
+    const stats = document.createElement('p');
+    stats.textContent = metric(game.players) + ' playing · ' + metric(game.visits) + ' visits';
+    const label = document.createElement('span');
+    label.className = 'button secondary';
+    label.append('Play on Roblox', $('#no-games a .icon').cloneNode(true));
+    link.append(image, title, stats, label);
+    return link;
+  });
+  catalog.replaceChildren(...cards);
+}
+
+function dashboard() {
+  const status = $('#status');
+  const button = $('#refresh');
+  let updated = 0;
+  let lastAttempt = 0;
+  async function refresh() {
+    if (button.disabled) return;
+    lastAttempt = Date.now();
+    button.disabled = true;
+    status.textContent = 'Checking Roblox…';
+    try {
+      const response = await fetch('/api/stats', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(9000) });
+      if (!response.ok) throw new Error('Statistics unavailable');
+      const data = await response.json();
+      if (!Array.isArray(data.games) || !Number.isFinite(data.updated)) throw new Error('Missing data');
+      for (const id of ['visits','players','members','experiences']) {
+        const field = $('#' + id);
+        field.textContent = metric(data[id]);
+        field.title = exact.format(data[id]);
+      }
+      showGames(data.games);
+      updated = data.updated;
+      status.textContent = (data.stale ? 'Last available ' : 'Updated ') + time.format(updated) + ' · Roblox data';
+      if (!data.games.length) {
+        $('#no-games h3').textContent = 'More worlds to come';
+        $('#no-games p').textContent = 'Our next game will appear here when it goes public. Follow Offset on Roblox for updates.';
+      }
+    } catch {
+      if (!updated) {
+        status.textContent = 'Roblox data unavailable';
+        $('#no-games h3').textContent = 'Explore Offset on Roblox';
+        $('#no-games p').textContent = 'We couldn’t load the games right now. Visit the group or refresh the stats to try again.';
+      } else {
+        status.textContent = 'Offline · Last update ' + time.format(updated);
+      }
+    } finally {
+      button.disabled = false;
+    }
+  }
+  button.addEventListener('click', refresh);
+  const maybeUpdate = () => {
+    if (!document.hidden && Date.now() - lastAttempt >= 120000) refresh();
+  };
+  document.addEventListener('visibilitychange', maybeUpdate);
+  setInterval(maybeUpdate, 120000);
+  refresh();
+}
+
+navigation();
+roster();
+dashboard();

@@ -1,0 +1,15 @@
+{
+  "name": "offset-collective",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs && node scripts/validate-artifact.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "model": "node scripts/model.mjs",
+    "check": "node --check public/site.js && node --check public/theme.js && node --check public/emblem.js && npm test && npm run build"
+  }
+}

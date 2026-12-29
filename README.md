@@ -1,21 +1,43 @@
-# Offset Studio website
+# Offset Studio
 
-Site em inglês, responsivo e monocromático. O ficheiro index.html é autocontido, com os logótipos fornecidos incorporados. Abre-o no browser para visualizar o design, sem precisar de instalar nada. A versão local não apresenta estatísticas reais nem avatares da equipa porque necessita das APIs no servidor.
+Site institucional em inglês, com símbolo 3D interativo, temas claro e escuro, catálogo de jogos públicos, estatísticas, árvore da equipe e links da comunidade. O servidor e o processo de empacotamento usam JavaScript e APIs nativas. O projeto não requer chaves, banco de dados nem pacotes externos.
 
-## Publicar gratuitamente na Vercel
-1. Extrai o ZIP e coloca a pasta num repositório GitHub (ou usa a CLI da Vercel).
-2. Em https://vercel.com/new importa o repositório; seleciona framework **Other**, sem build command e sem output directory personalizado.
-3. Faz Deploy. A função `/api/stats` deve ser disponibilizada automaticamente pela Vercel.
-4. Testa a rota `/api/stats` no domínio publicado. Se o Roblox bloquear ou limitar pedidos da Vercel, o site mostrará um estado de indisponibilidade, sem fabricar contagens.
+## Executar e verificar
 
-Para desenvolvimento local com Node.js 20+ e npm: `npx vercel dev`.
+Com Node.js 22.13 ou mais recente e npm, abra o terminal na pasta deste arquivo.
 
-## Dados
-- Grupo Roblox: 244968556 (CashCow Collective), fornecido como grupo oficial da Offset.
-- API: lista todos os jogos públicos do grupo, consulta visitas/jogadores e thumbnails, soma as visitas e jogadores e obtém o número de membros do grupo. Atualização no browser de 60 em 60 segundos enquanto a página está visível. Cache no servidor/CDN.
-- As estatísticas abrangem os jogos públicos retornados pelo grupo, não jogos privados ou de outros grupos.
-- Vyrn, RIK e Zit usam avatares oficiais do Roblox, resolvidos por username pela rota `/api/team` (lovevyrn, rikdevv, ZitDex). IdkDen mantém as iniciais. Quando o Roblox não disponibiliza a imagem ou o site é aberto diretamente por ficheiro, é mostrado um ícone neutro. Testa `/api/team` após a publicação. Os cargos “Co” foram interpretados como “Co-owner”. Para mudar nomes/cargos/links, procura as constantes `team`, `social` e `CONFIG` no HTML.
-- As imagens e contagens reais dependem da disponibilidade da API pública Roblox. Não foi possível confirmar a ligação à API no ambiente de criação. Não são incluídos números fictícios nem jogos inventados.
+| Comando | Resultado |
+| --- | --- |
+| `npm run dev` | Abre o servidor em [127.0.0.1:4173](http://127.0.0.1:4173/). Após salvar uma edição, recarregue a página. |
+| `npm start` | Serve a versão local sem observar alterações. |
+| `npm run check` | Confere a sintaxe, executa os testes de regressão sem rede, gera o pacote e valida o módulo. |
+| `npm run model` | Recria o arquivo GLB a partir dos contornos do símbolo e dos perfis de extrusão. |
+| `npm audit` | Verifica a árvore de dependências do arquivo de lock. Não avalia toda a aplicação nem a hospedagem. |
 
-### Offline avatar cache (V5)
-On Windows, extract the ZIP and run `ATUALIZAR-AVATARES.bat` (Python 3 required). This fetches the three Roblox profile headshots and embeds them directly in `index.html`. The same HTML can then be opened locally or deployed to Vercel. Run again to refresh the saved images. If the Roblox API is unreachable, the updater reports an error and does not invent an avatar. The hosted version still attempts `/api/team`, with the saved images as fallback.
+Não há etapa de instalação. Abra a página pelo servidor. A rota de estatísticas precisa de HTTP e de acesso de saída ao Roblox. A variável `PORT` permite trocar a porta local.
+
+## Agente de desenvolvimento e manutenção
+
+O [perfil offset_maintainer](.codex/agents/offset_maintainer.toml) segue as [instruções do projeto](AGENTS.md). Abra a raiz da pasta no Codex e peça, por exemplo, “Use o agente offset_maintainer para atualizar a equipe e verificar o site”. Ele funciona sob demanda e herda as permissões da sessão. Não há serviço de monitoramento em segundo plano nem publicação agendada. Consulte a [documentação de agentes do Codex](https://developers.openai.com/codex/subagents/).
+
+## Onde editar
+
+- [Página e equipe](public/index.html) guarda os cinco links de navegação, textos, botões, funções e destinos oficiais. Só Vyrn e Rik têm perfis confirmados. Os demais apontam para o grupo.
+- [Estilos](public/site.css) controlam os temas, tipografia, grades e enquadramento das fotos. [Interações](public/site.js) controla menu, perfil, teclado, filtros e estados do painel.
+- [Retratos](public/team) contém oito cópias WebP sem os metadados dos originais. Preserve os nomes dos arquivos ao substituí-los. Para adicionar uma pessoa, atualize também a lista em [build.mjs](scripts/build.mjs) e os [testes](tests/worker.test.mjs). Confira autorização de uso antes de tornar as fotos públicas.
+- [Modelo e movimento](docs/arte.md) descreve a geometria da capa e o renderizador. A marca do cabeçalho e o painel About são os originais da Offset.
+- Team abre em Tree, com Vyrn acima de Rik e duas equipes paralelas. Grid alterna para a galeria com filtros por cargo, usando os mesmos cartões. Após uma alteração na hierarquia, confira ambas as visualizações e os conectores no celular.
+
+## Dados públicos e proteções
+
+O [Worker](worker/index.js) lê os serviços públicos de [grupos](https://create.roblox.com/docs/cloud/reference/domains/groups) e [jogos](https://create.roblox.com/docs/cloud/reference/domains/games) do Roblox para o grupo 244968556. A rota `/api/stats` não aceita parâmetros, credenciais de jogo ou destinos escolhidos pelo navegador. O servidor valida os dados e entrega apenas totais, nome e identificador do lugar público, métricas por jogo e horário. Há prazo de 6,5 segundos e limite de 768 KiB por resposta externa. O limite atual é de 50 jogos. Se houver outra página, a consulta falha em vez de mostrar totais incompletos.
+
+Enquanto a página está visível, o painel tenta uma atualização a cada dois minutos. O botão Refresh consulta o servidor. Cada instância usa cache de um minuto, evita requisições simultâneas duplicadas e espera 15 segundos após uma falha. Se o Roblox ficar indisponível, o servidor pode manter uma leitura anterior por até 30 minutos com sinalização. O navegador também preserva a última leitura da aba como desatualizada. Sem uma leitura válida, exibe traços e o link do grupo.
+
+O site não implementa cadastro, upload, publicidade ou rastreamento. A única preferência que a aplicação grava no navegador é o tema. A plataforma de hospedagem pode manter registros técnicos e controlar acesso à prévia. A política de conteúdo limita scripts, estilos, imagens, fontes e conexões à própria origem. Existem restrições de enquadramento e permissões, bloqueio de detecção de MIME e HSTS sobre HTTPS. Veja o [guia de cabeçalhos da OWASP](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html).
+
+## Publicação e manutenção
+
+O comando `npm run build` gera um Worker ES autônomo em `dist/server/index.js` com os recursos locais permitidos e mantém o manifesto do Sites em `dist/.openai/hosting.json`. O HTML estático sozinho não oferece as proteções HTTP nem a atualização do catálogo. O servidor de desenvolvimento aceita conexões somente no computador local.
+
+Antes de trocar a versão pública, confirme o acesso à hospedagem e ao domínio com autenticação multifator, mantenha uma versão recuperável e verifique o certificado HTTPS, limites de tráfego e alertas do provedor. Teste as cinco âncoras, a galeria, o menu móvel e a leitura real do grupo no endereço de destino. Em caso de indisponibilidade, restaure a versão verificada anterior e confira os registros técnicos sem divulgar dados pessoais. O controle de DNS e as contas do provedor são externos ao código deste projeto.
