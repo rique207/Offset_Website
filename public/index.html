@@ -8,7 +8,7 @@
   <meta name="description" content="Offset is an independent Roblox studio. Our games, meet the people who make them and join our community.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Offset Studio">
-  <meta property="og:title" content="Offset Studio | Roblox games">
+  <meta property="og:title" content="Offset Studio | Beyond the ordinary">
   <meta property="og:description" content="Explore our Roblox games and meet the team behind Offset.">
   <meta property="og:image" content="https://offsetroblox.com/assets/offset-brand.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -90,8 +90,8 @@
         </div>
         <div class="intro">
           <p class="kicker"><span aria-hidden="true"></span>Independent Roblox Studio</p>
-          <h1>Hey, we’re<br><span>Offset.</span></h1>
-          <p class="summary">Eight people, one Roblox studio. Meet the people behind Offset or drop by Discord and say hi.</p>
+          <h1>Beyond the<br><span>ordinary.</span></h1>
+          <p class="summary">Offset is an independent Roblox studio. We design games around the moments players share, from a first discovery to a hard-earned win.</p>
           <div class="actions">
             <a class="button" href="#team">Meet the team <svg class="icon" aria-hidden="true"><use href="#i-down-right"/></svg></a>
             <a class="button secondary" href="https://discord.com/invite/xj4cC2yajq" target="_blank" rel="noopener noreferrer">Join Discord <svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></a>
@@ -151,8 +151,8 @@
         <div>
           <p class="label">02 / Who we are</p>
           <h2 id="about-title">How we work.</h2>
-          <p>A jump can look right and still feel a little off. Sometimes a few frames of animation make all the difference.</p>
-          <p>That’s the kind of detail we care about at Offset. If something feels odd when you play, a short clip on Discord helps us see it through your eyes.</p>
+          <p>Our artists and developers work together on the details that shape how a game feels. Even a small change to the timing of an animation can make a jump feel more responsive.</p>
+          <p>Player feedback guides our revisions. A short gameplay clip shared on Discord helps us identify what needs attention.</p>
           <a class="button secondary" href="#team">Meet the team <svg class="icon" aria-hidden="true"><use href="#i-down-right"/></svg></a>
         </div>
       </div>
@@ -163,7 +163,7 @@
         <div class="section-head">
           <div>
             <p class="label">03 / Team</p>
-            <h2 id="team-title">Meet the crew.</h2>
+            <h2 id="team-title">Our team.</h2>
           </div>
           <div class="layout-picker" role="group" aria-label="Team layout">
             <button type="button" data-layout="tree" aria-pressed="true">
@@ -250,9 +250,9 @@
         <div class="section-head">
           <div>
             <p class="label">04 / Community</p>
-            <h2 id="community-title">Say hello.</h2>
+            <h2 id="community-title">Community.</h2>
           </div>
-          <p>For a chat, try Discord. For new games, follow our Roblox group.</p>
+          <p>Join the conversation on Discord and follow our Roblox group for new releases.</p>
         </div>
         <div class="networks">
           <a class="social" data-platform="discord" href="https://discord.com/invite/xj4cC2yajq" target="_blank" rel="noopener noreferrer">
@@ -280,18 +280,17 @@
         <div>
           <p class="label">05 / Staff applications</p>
           <h2 id="apply-title">Join the team.</h2>
-          <p>Want to help out at Offset? Tell us what you’d like to do and how you’d handle a tricky moment in the community.</p>
-          <p>Use your Roblox name. Please leave out your real name, age and other personal details.</p>
+          <p>Apply to join the Offset community staff. Describe your relevant experience and how you would resolve a disagreement between players.</p>
+          <p>Use only your Roblox username. Do not include your real name, age or personal contact details.</p>
         </div>
-        <form id="application" autocomplete="off">
+        <form method="post" id="application" autocomplete="off">
           <label>Roblox username<input required name="player" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" placeholder="Your username" autocapitalize="off" spellcheck="false"></label>
           <label>Why would you like to join?<textarea name="reason" required maxlength="350" rows="3" placeholder="What would you bring to the team?"></textarea></label>
           <label>Two players start arguing in chat. What do you do?<textarea name="scenario" required maxlength="350" rows="3" placeholder="Walk us through your first steps."></textarea></label>
-          <p>Review and send your application to <strong>offset.roblox@gmail.com</strong> in your email app.</p>
-          <div class="apply-actions">
-            <button type="submit" class="button">Open email app ↗</button>
-            <button type="submit" class="button secondary" value="gmail">Use Gmail ↗</button>
-          </div>
+          <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p>FormSubmit forwards your application to the Offset staff for review.</p>
+          <button type="submit" class="button">Submit application</button>
+          <output role="status" aria-live="polite"></output>
         </form>
       </div>
     </section>

@@ -840,8 +840,11 @@ footer small { font-size: .83rem }
 #application :is(input,textarea) { width: 100%; min-width: 0; font: 400 1rem/1.5 Inter,sans-serif; resize: vertical; color: var(--ink); background: var(--bg); border: 1px solid var(--border); padding: .8rem 1rem; border-radius: .65rem }
 #application :is(input,textarea):focus { outline: 2px solid var(--ink); outline-offset: 2px }
 #application p { margin: 0; font-size: .87rem; max-width: none; overflow-wrap: anywhere }
-.apply-actions { display: flex; flex-wrap: wrap; gap: .7rem }
-.apply-actions button { flex: 1 1 10rem; padding-inline: .8rem }
+#application button:disabled { opacity: .65; cursor: wait }
+#application output:empty { display: none }
+#application output { font-size: .93rem; line-height: 1.5 }
+#application output[data-error] { color: #ff9696 }
+[data-theme="light"] #application output[data-error] { color: #a12020 }
 @media (max-width: 60rem) {
   .recruitment { grid-template-columns: minmax(0,1fr); gap: 2rem }
 }

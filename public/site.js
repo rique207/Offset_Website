@@ -216,7 +216,7 @@ dashboard();
 
 const application = $('#application');
 application.addEventListener('input', ({target}) => target.setCustomValidity(''));
-application.addEventListener('submit', event => {
+application.addEventListener('submit', async event => {
   event.preventDefault();
   const { player, reason, scenario } = application.elements;
   for (const field of [reason, scenario]) {
@@ -226,17 +226,41 @@ application.addEventListener('submit', event => {
       return;
     }
   }
-  const to = 'offset.roblox@gmail.com';
-  const subject = 'Offset Staff Application - ' + player.value;
-  const body = [
-    'Roblox username: ' + player.value,
-    'Why I want to join:\r\n' + reason.value.trim(),
-    'How I would handle an argument in chat:\r\n' + scenario.value.trim()
-  ].join('\r\n\r\n');
-  if (event.submitter?.value === 'gmail') {
-    const params = new URLSearchParams({ view: 'cm', fs: '1', to, su: subject, body });
-    window.open('https://mail.google.com/mail/?' + params, '_blank', 'noopener,noreferrer');
-  } else {
-    location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  const button = application.querySelector('button');
+  const status = application.querySelector('output');
+  if (button.disabled || application.elements._honey.value) return;
+  button.disabled = true;
+  button.textContent = 'Submitting…';
+  status.textContent = '';
+  status.removeAttribute('data-error');
+  const fields = [player, reason, scenario];
+  fields.forEach(field => field.readOnly = true);
+  try {
+    const response = await fetch('https://formsubmit.co/ajax/offset.roblox@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      referrerPolicy: 'origin',
+      credentials: 'omit',
+      signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({
+        _subject: 'Offset Staff Application - ' + player.value,
+        'Roblox username': player.value,
+        'Motivation and experience': reason.value.trim(),
+        'Conflict resolution': scenario.value.trim()
+      })
+    });
+    const result = await response.json();
+    if (!response.ok || String(result.success) !== 'true' || /activat|confirm your email/i.test(result.message)) {
+      throw new Error('Submission not confirmed');
+    }
+    application.reset();
+    status.textContent = 'Thank you. Your application has been submitted for review.';
+  } catch {
+    status.setAttribute('data-error', '');
+    status.textContent = 'We could not confirm submission. Your answers are still here. Please try again later.';
+  } finally {
+    fields.forEach(field => field.readOnly = false);
+    button.disabled = false;
+    button.textContent = 'Submit application';
   }
 });
