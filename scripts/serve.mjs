@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
     }
     const url = new URL(req.url, origin);
     if (url.origin !== origin) { res.writeHead(400).end(); return; }
-    const request = new Request(url, { method: req.method, headers: req.headers, ...(req.method === "POST" ? {body: req, duplex: "half"} : {}) });
+    const request = new Request(url, { method: req.method, headers: req.headers });
     const result = await worker.fetch(request);
     res.writeHead(result.status, Object.fromEntries(result.headers));
     res.end(Buffer.from(await result.arrayBuffer()));

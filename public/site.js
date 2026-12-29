@@ -248,23 +248,17 @@ application.addEventListener('submit', async event => {
   const fields = [player, reason, scenario];
   fields.forEach(field => field.readOnly = true);
   try {
-    const response = await fetch('/api/apply', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ player: player.value, reason: reason.value.trim(), scenario: scenario.value.trim() })
+    const { submitApplication } = await import('./apply.js');
+    const code = await submitApplication({
+      player: player.value, reason: reason.value.trim(), scenario: scenario.value.trim()
     });
-    const result = await response.json().catch(() => null);
-    if (!response.ok || result?.success !== true) {
-      const code = result?.error || 'http_' + response.status;
+    if (code) {
       const messages = {
         activation: 'Offset needs to activate this form before it can receive applications.',
         fields: 'Check your Roblox username and both answers.',
         rate_limit: 'Too many applications were submitted recently. Please wait before trying again.',
-        timeout: 'The email service took too long to confirm your application.',
         provider_blocked: 'The email service blocked this request.',
         provider_rejected: 'The email service declined this application.',
-        provider_connection: 'We could not reach the email service.',
         verification: 'The email service requested additional verification.'
       };
       status.setAttribute('data-error', '');
@@ -278,7 +272,7 @@ application.addEventListener('submit', async event => {
     status.setAttribute('data-error', '');
     status.textContent = error.name === 'TimeoutError'
       ? 'The request timed out. Your answers are still here.'
-      : 'Unable to reach Offset. Check your connection and try again. Your answers are still here.';
+      : 'Unable to reach the application service. Check your connection and try again. Your answers are still here.';
   } finally {
     fields.forEach(field => field.readOnly = false);
     button.disabled = false;
