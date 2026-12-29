@@ -179,11 +179,14 @@ function dashboard() {
         field.title = exact.format(data[id]);
       }
       showGames(data.games);
+      const primary = $('.intro .actions a');
+      primary.hash = data.games.length ? 'games' : 'team';
+      primary.firstChild.textContent = data.games.length ? 'Our games ' : 'Meet the team ';
       updated = data.updated;
       status.textContent = (data.stale ? 'Last available ' : 'Updated ') + time.format(updated) + ' · Roblox data';
       if (!data.games.length) {
-        $('#no-games h3').textContent = 'More worlds to come';
-        $('#no-games p').textContent = 'Our next game will appear here when it goes public. Follow Offset on Roblox for updates.';
+        $('#no-games h3').textContent = 'No public games yet';
+        $('#no-games p').textContent = 'Follow our Roblox group to catch the next release.';
       }
     } catch {
       if (!updated) {

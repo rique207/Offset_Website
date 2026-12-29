@@ -144,5 +144,7 @@ export function buildMark() {
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const model=buildMark();
   await writeFile(new URL('../public/brand/offset.glb',import.meta.url),model);
+  const { gzipSync } = await import('node:zlib');
+  await writeFile(new URL('../public/brand/offset.bin',import.meta.url),gzipSync(model,{level:9}));
   console.log('Offset GLB · '+model.byteLength+' bytes');
 }

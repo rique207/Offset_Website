@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const root = new URL('../', import.meta.url);
 const files = [
   'index.html', 'site.css', 'theme.js', 'site.js',
-  'emblem.js', 'brand/offset.glb', 'brand/mark.svg', 'brand/offset-brand.webp', 'brand/offset-logo.png', 'brand/stars.svg',
+  'emblem.js', 'brand/offset.glb', 'brand/offset.bin', 'brand/logo.webp', 'brand/mark.svg', 'brand/offset-brand.webp', 'brand/offset-logo.png', 'brand/stars.svg',
   'team/baianoraro.webp', 'team/byte.webp', 'team/cookie.webp', 'team/husky.webp',
   'team/rik.webp', 'team/sleep.webp', 'team/sweetyz.webp', 'team/vyrn.webp',
   'fonts/inter-latin.woff2', 'fonts/OFL.txt',
@@ -15,7 +15,7 @@ const files = [
 const types = {
   '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8',
   '.txt':'text/plain; charset=utf-8', '.svg':'image/svg+xml', '.webp':'image/webp',
-  '.png':'image/png', '.woff2':'font/woff2', '.glb':'model/gltf-binary',
+  '.png':'image/png', '.woff2':'font/woff2', '.bin':'application/octet-stream', '.glb':'model/gltf-binary',
 };
 export async function bundle() {
   const assets = {};
@@ -24,7 +24,7 @@ export async function bundle() {
     assert((await lstat(source)).isFile(), 'Expected a regular asset file');
     const data = await readFile(source);
     const ext = extname(file);
-    const binary = ['.png', '.webp', '.woff2', '.glb'].includes(ext);
+    const binary = ['.png', '.webp', '.woff2', '.glb', '.bin'].includes(ext);
     const tag = '"' + createHash('sha256').update(data).digest('hex') + '"';
     assets['/' + file] = [types[ext], data.toString(binary ? 'base64' : 'utf8'), tag, binary];
   }

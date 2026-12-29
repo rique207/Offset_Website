@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
@@ -48,4 +49,10 @@ test('the server ships a binary model and the tree is the default layout', async
   assert.equal([...dev.matchAll(/data-role="Developer"/g)].length,4);
   assert.equal([...staff.matchAll(/data-role="Staff"/g)].length,2);
   assert.ok(!html.includes('horizon.webp'));
+});
+
+test('compressed emblem matches the original and stays under 90 KB', async () => {
+  const packed = await readFile(new URL('../public/brand/offset.bin', import.meta.url));
+  assert.ok(packed.length < 90000);
+  assert.deepEqual(gunzipSync(packed), binary);
 });

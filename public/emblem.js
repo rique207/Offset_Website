@@ -191,9 +191,17 @@ async function mount() {
   const stage=document.querySelector('.emblem');
   const hero=document.querySelector('.hero');
   const pause=stage.querySelector('.motion-switch');
-  const response=await fetch('/brand/offset.glb',{credentials:'same-origin'});
-  if(!response.ok)return;
-  const parts=readModel(await response.arrayBuffer());
+  let bytes;
+  try {
+    const response=await fetch('/brand/offset.bin');
+    if(!response.ok)throw new Error('Missing compressed model');
+    bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  } catch {
+    const response=await fetch('/brand/offset.glb');
+    if(!response.ok)return;
+    bytes=await response.arrayBuffer();
+  }
+  const parts=readModel(bytes);
   let canvas=stage.querySelector('canvas');
   let render;
   function init() {
@@ -227,6 +235,8 @@ async function mount() {
   function animate(now){
     frame=0;
     if(paused||!visible||document.hidden)return;
+    const idle=entrance===1 && Math.abs(x-targetX)+Math.abs(y-targetY)<.002;
+    if(last && now-last < (idle ? 32 : 15)){frame=requestAnimationFrame(animate);return}
     const dt=last ? Math.min(.055,(now-last)/1000) : 1/60;
     last=now;
     phase+=dt;
@@ -250,9 +260,9 @@ async function mount() {
     pause.setAttribute('aria-pressed',String(paused));
   }
   function resize(){
-    const ratio=stage.dataset.renderer==='webgl' ? 2 : Math.min(2,window.devicePixelRatio||1);
+    const ratio=Math.min(2,Math.max(1.25,window.devicePixelRatio||1));
     const w=Math.min(1450,Math.round(canvas.clientWidth*ratio));
-    if(!w)return;
+    if(!w || (canvas.width===w && stage.classList.contains('ready')))return;
     canvas.width=w;
     canvas.height=Math.round(w*930/1130);
     paint();
