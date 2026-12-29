@@ -21,7 +21,8 @@ function navigation() {
   menu.addEventListener('click', () => {
     const opening = !nav.classList.contains('open');
     setOpen(opening);
-    if (opening) links[0].focus({ preventScroll: true });
+    if (opening) alignLine();
+    if (opening) nav.querySelector("[aria-current]").focus({ preventScroll: true });
   });
   mobile.addEventListener('change', () => setOpen(false));
   document.addEventListener('click', event => {
@@ -51,6 +52,16 @@ function navigation() {
     try { localStorage.setItem('offset-theme', next); } catch { /* Storage is optional. */ }
   });
 
+  const line = nav.querySelector('.nav-line');
+  function alignLine() {
+    const active = nav.querySelector('[aria-current]');
+    if (!active || !nav.offsetWidth) return;
+    line.style.transform = mobile.matches
+      ? 'translateY(' + (active.offsetTop + active.offsetHeight / 2) + 'px)'
+      : 'translateX(' + (active.offsetLeft + active.offsetWidth / 2) + 'px)';
+  }
+  const layout = new ResizeObserver(alignLine);
+  for (const element of [nav, ...links]) layout.observe(element);
   let current = -1;
   let pending = false;
   function trackSection() {
@@ -63,6 +74,7 @@ function navigation() {
     current = index;
     document.title = 'Offset - ' + links[index].textContent.trim();
     links.forEach((link, i) => i === index ? link.setAttribute('aria-current','location') : link.removeAttribute('aria-current'));
+    alignLine();
   }
   const schedule = () => {
     if (!pending) requestAnimationFrame(trackSection);
@@ -236,23 +248,19 @@ application.addEventListener('submit', async event => {
   const fields = [player, reason, scenario];
   fields.forEach(field => field.readOnly = true);
   try {
-    const response = await fetch('https://formsubmit.co/ajax/offset.roblox@gmail.com', {
+    const response = await fetch('/api/apply', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      referrerPolicy: 'origin',
-      credentials: 'omit',
+      headers: { 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({
-        _subject: 'Offset Staff Application - ' + player.value,
-        'Roblox username': player.value,
-        'Motivation and experience': reason.value.trim(),
-        'Conflict resolution': scenario.value.trim()
-      })
+      body: JSON.stringify({ player: player.value, reason: reason.value.trim(), scenario: scenario.value.trim() })
     });
     const result = await response.json();
-    if (!response.ok || String(result.success) !== 'true' || /activat|confirm your email/i.test(result.message)) {
-      throw new Error('Submission not confirmed');
+    if (result.error === 'activation') {
+      status.setAttribute('data-error', '');
+      status.textContent = 'Staff applications are awaiting email activation by Offset. Your answers are still here. Please try again later.';
+      return;
     }
+    if (!response.ok || result.success !== true) throw new Error('Submission not confirmed');
     application.reset();
     status.textContent = 'Thank you. Your application has been submitted for review.';
   } catch {

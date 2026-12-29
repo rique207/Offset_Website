@@ -142,14 +142,15 @@ nav a, .filters button {
   position: relative;
 }
 nav a:is([aria-current],:hover), .filters [aria-pressed="true"], .filters button:hover { background: var(--selected); color: var(--ink) }
-nav [aria-current]::after {
-  content: "";
+nav .nav-line {
+  pointer-events: none;
   position: absolute;
   height: 2px;
   background: var(--ink);
   width: 1.45rem;
   bottom: 2px;
-  left: calc(50% - .725rem);
+  left: -.725rem;
+  transition: transform .38s cubic-bezier(.22,1,.36,1);
   border-radius: 1rem;
   box-shadow: 0 0 9px color-mix(in srgb, var(--ink) 50%, transparent);
 }
@@ -310,7 +311,6 @@ h1 span {
 }
 .stats dt { display: flex; align-items: center; gap: .6rem }
 .stats dt .icon { width: 1.15rem; height: 1.15rem; stroke-width: 1.65; color: var(--muted) }
-.stats dt span { font: 400 .73rem var(--mono); margin-left: auto; color: var(--faint) }
 .stats strong {
   display: block;
   margin: .93rem 0 .68rem -.025em;
@@ -700,7 +700,7 @@ footer small { font-size: .83rem }
 @media (max-width: 62rem) {
   .brand { font-size: 1.62rem }
   .brand img { width: 2.2rem }
-  .bar nav { position: static; transform: none }
+  .bar nav { position: relative; left: auto; transform: none }
   .discord .icon:last-child { display: none }
   .hero-content { min-height: 31rem; padding-block: 4rem }
   .emblem { width: 54% }
@@ -710,7 +710,6 @@ footer small { font-size: .83rem }
   .actions .button { padding-inline: .88rem; gap: .7rem; font-size: .8rem; min-height: 3.15rem }
   .stats > div { padding: 1.35rem 1rem }
   .stats dt { font-size: .68rem; gap: .45rem }
-  .stats dt span { display: none }
   .stats dd span { font-size: .78rem }
   .section-head > p { max-width: 18rem }
   .people, .networks { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem }
@@ -732,7 +731,7 @@ footer small { font-size: .83rem }
   }
   .bar nav.open { display: grid }
   nav a { padding: 1rem }
-  nav [aria-current]::after { left: auto; right: 1rem; top: 50% }
+  nav .nav-line { left: auto; right: 1rem; top: -1px; bottom: auto }
   .studio { gap: 1.8rem }
   .studio figure { aspect-ratio: 1.05 }
   .profile-caption h3 { font-size: 1.55rem }

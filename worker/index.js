@@ -4,7 +4,7 @@ const groupId = 244968556;
 const apiBase = 'https://games.roblox.com';
 const maxAge = 60_000;
 const responseHeaders = {
-  'Content-Security-Policy': "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://formsubmit.co; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'",
+  'Content-Security-Policy': "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'",
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
@@ -97,6 +97,7 @@ export default {
       headers.set('Content-Type', type);
       return new Response(request.method === 'HEAD' ? null : body, { status, headers });
     };
+    if (url.pathname === '/api/apply') return apply(request);
     if (!['GET','HEAD'].includes(request.method)) {
       headers.set('Allow', 'GET, HEAD');
       return respond('Method not allowed', 405);
@@ -117,3 +118,37 @@ export default {
     return respond(binary && request.method !== 'HEAD' ? decode(data) : data, 200, type);
   },
 };
+
+export async function apply(request, send = fetch) {
+  const reply = (status, error) => Response.json(error ? {error} : {success:true}, {
+    status, headers: {'Cache-Control':'no-store'}
+  });
+  if (request.method !== 'POST') return reply(405, 'method');
+  if (request.headers.get('sec-fetch-site') === 'cross-site') return reply(403, 'origin');
+  if (Number(request.headers.get('content-length')) > 8192) return reply(413, 'size');
+  if (!request.headers.get('content-type')?.startsWith('application/json')) return reply(415, 'type');
+  const data = await request.json().catch(() => null);
+  const valid = value => typeof value === 'string' && value.trim() && value.length <= 350;
+  if (typeof data?.player !== 'string' || !/^[A-Za-z0-9_]{3,20}$/.test(data.player)
+      || !valid(data.reason) || !valid(data.scenario)) return reply(400, 'fields');
+  try {
+    const response = await send('https://formsubmit.co/ajax/offset.roblox@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json',
+        Origin: 'https://offsetroblox.com', Referer: 'https://offsetroblox.com/' },
+      signal: AbortSignal.timeout(14000),
+      body: JSON.stringify({
+        _subject: 'Offset Staff Application - ' + data.player,
+        'Roblox username': data.player,
+        'Motivation and experience': data.reason.trim(),
+        'Conflict resolution': data.scenario.trim()
+      })
+    });
+    const result = await response.json();
+    if (/needs activation|activate form|confirm your email/i.test(result.message)) return reply(503, 'activation');
+    if (!response.ok || String(result.success) !== 'true') return reply(502, 'provider');
+    return reply(200);
+  } catch {
+    return reply(502, 'provider');
+  }
+}

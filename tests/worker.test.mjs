@@ -122,3 +122,23 @@ test('five categories, eight members and four official destinations', async () =
     'https://www.roblox.com/communities/244968556/Offset-Collective#!/about'
   ]));
 });
+import { apply } from '../worker/index.js';
+
+test('staff applications distinguish pending activation, failed delivery and acceptance', async () => {
+  const request = () => new Request('https://offsetroblox.com/api/apply', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ player:'Test123', reason:'Example', scenario:'Example' })
+  });
+  const pending = await apply(request(), async () => Response.json({
+    success:'false', message:"This form needs Activation. We've sent you an email containing an 'Activate Form' link."
+  }));
+  assert.equal(pending.status,503);
+  assert.equal((await pending.json()).error,'activation');
+  assert.equal((await apply(request(), async () => new Response('unavailable'))).status,502);
+  const sent = await apply(request(), async (url, opts) => {
+    assert.equal(url,'https://formsubmit.co/ajax/offset.roblox@gmail.com');
+    assert.equal(JSON.parse(opts.body)['Roblox username'],'Test123');
+    return Response.json({success:'true'});
+  });
+  assert.deepEqual(await sent.json(),{success:true});
+});
