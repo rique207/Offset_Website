@@ -126,7 +126,6 @@
           <img src="/brand/offset-brand.webp" alt="Offset" width="1672" height="941" loading="lazy" decoding="async">
         </figure>
         <div>
-          <p class="label">The studio</p>
           <h2 id="about-title">Inside Offset.</h2>
           <p>A jump can look right and still feel slow. Our artists and developers work side by side, adjusting the animation and timing until the controls feel natural.</p>
           <p>A clip you share on Discord can show us something we missed in testing. That feedback helps shape the next build.</p>
@@ -207,22 +206,24 @@
       </div>
     </section>
     <dialog aria-labelledby="person-name" id="profile">
-      <button class="square close" type="button" aria-label="Close profile" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
-      <div class="profile-photo"></div>
-      <div class="profile-caption">
-        <div><p class="role"></p><h3 id="person-name"></h3></div>
-        <div class="switch-person">
-          <button class="square previous" type="button" aria-label="Previous member"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-prev"/></svg></button>
-          <button class="square next" type="button" aria-label="Next member"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <div class="profile-card">
+        <button class="square close" type="button" aria-label="Close profile" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <div class="profile-photo"></div>
+        <div class="profile-caption" aria-live="polite" aria-atomic="true">
+          <p class="role"></p>
+          <h3 id="person-name"></h3>
         </div>
+        <a class="profile-link" href="https://www.roblox.com/communities/244968556/Offset-Collective#!/about" target="_blank" rel="noopener noreferrer"><span>Offset Collective</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up-right"/></svg></a>
       </div>
-      <a class="profile-link" href="https://www.roblox.com/communities/244968556/Offset-Collective#!/about" target="_blank" rel="noopener noreferrer"><span>Offset Collective</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up-right"/></svg></a>
+      <div class="switch-person">
+        <button class="square previous" type="button" aria-label="Previous member"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button class="square next" type="button" aria-label="Next member"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
     </dialog>
 
     <section class="section" id="community" aria-labelledby="community-title">
       <div class="wrap community-inner">
         <div class="community-intro">
-          <p class="label">Community</p>
           <h2 id="community-title">Stay connected.</h2>
           <p>Talk to the team on Discord, share your clips and follow our Roblox group for new releases.</p>
         </div>
@@ -250,12 +251,11 @@
     <section class="section" id="apply" aria-labelledby="apply-title">
       <div class="wrap recruitment">
         <div class="apply-intro">
-          <p class="label">Staff applications</p>
           <h2 id="apply-title">Join the team.</h2>
           <p>Help us keep the Offset community welcoming and fair. Tell us how you work with players and what you’d bring to the team.</p>
           <div class="apply-note">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z M8.5 12l2.2 2.2 4.8-5"/></svg>
-            <p>FormSubmit emails your date of birth, calculated age and answers to Offset for staff review. Please leave your real name and contact details out of your answers.</p>
+            <p>FormSubmit emails your answers, birth date, age, country and time zone to Offset for review. Please leave your real name and contact details out of your answers.</p>
           </div>
         </div>
         <form method="post" id="application" autocomplete="off">
@@ -309,6 +309,18 @@
             <textarea required name="scenario" maxlength="350" rows="2" placeholder="Walk us through your first steps."></textarea>
             <span class="count" aria-hidden="true">0 / 350</span>
           </label>
+          <div class="handles">
+            <label class="field">Country or region
+              <select name="country" required>
+                <option value="" disabled selected>Select your country</option>
+              </select>
+            </label>
+            <label class="field">Time zone
+              <select name="timezone" required disabled>
+                <option value="">Select a country first</option>
+              </select>
+            </label>
+          </div>
           <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="submit-row">
             <p>Check your details before submitting.</p>

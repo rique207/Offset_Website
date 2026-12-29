@@ -244,16 +244,14 @@ html:not([data-theme="light"]) .theme .icon:last-child, [data-theme="light"] .th
 [data-theme="light"] .hero-sky { filter: invert(1) }
 .intro { position: relative; z-index: 1; animation: arrive .65s var(--ease) }
 @keyframes arrive { from { transform: translateY(10px); opacity: .45 } }
-.kicker, .label {
+.kicker {
   display: flex;
   align-items: center;
-  font: 500 .76rem/1.45 var(--mono);
+  font: 520 .86rem/1.5 Inter, sans-serif;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .14em;
-  gap: .74rem;
+  gap: .55rem;
+  letter-spacing: -.015em;
 }
-.kicker { font: 520 .86rem/1.5 Inter, sans-serif; letter-spacing: -.015em; text-transform: none; gap: .55rem }
 .kicker .icon { width: 1rem; height: 1rem }
 .kicker::after { content: ""; height: 1px; width: 3.9rem; margin-left: .35rem; background: linear-gradient(90deg, var(--faint), transparent) }
 h1 {
@@ -271,7 +269,7 @@ h1 span {
   padding-right: .08em;
 }
 [data-theme="light"] h1 span { background-image: linear-gradient(110deg,#171b23,#758198) }
-.summary, .studio p:not(.label), .community-intro p:not(.label), .games-empty p {
+.summary, .studio p, .community-intro p, .games-empty p {
   font-weight: 425;
   font-size: 1rem;
   line-height: 1.7;
@@ -319,16 +317,14 @@ h1 span {
 /* Sections */
 .section { padding-block: clamp(4rem,6.1vw,6rem); border-bottom: 1px solid var(--rule) }
 .section-head { display: flex; justify-content: space-between; gap: 2rem; align-items: center; margin-bottom: 2rem }
-.section-head h2 { margin-top: 0 }
-.label::before { content: ""; width: .32rem; margin-left: .2rem; height: .79rem; transform: skewX(-23deg); border-inline: .16rem solid var(--faint) }
 h2 {
   font-size: clamp(2.8rem, 4.7vw, 4.25rem);
   line-height: 1;
   letter-spacing: -.055em;
-  margin: 1.04rem 0 0 -.05em;
+  margin-left: -.05em;
   font-weight: 690;
 }
-.game, .member, .studio figure, dialog {
+.game, .member, .studio figure, .profile-card {
   border: 1px solid var(--border);
   border-radius: .95rem;
   background: var(--card);
@@ -367,7 +363,7 @@ h2 {
 }
 .studio figure:hover::after { transform: translateX(100%) }
 .studio figure:hover img { transform: scale(1.045) }
-.studio p:not(.label) { margin-top: 1.15rem; max-width: 47ch; text-wrap: pretty }
+.studio p { margin-top: 1.15rem; max-width: 47ch; text-wrap: pretty }
 .to-top { display: inline-flex; gap: .8rem; align-items: center; font-weight: 600 }
 .studio .button { margin-top: 1.6rem }
 .to-top .icon, .round .icon { transition: transform .3s var(--ease) }
@@ -382,7 +378,7 @@ h2 {
 .member .portrait { isolation: isolate }
 
 @keyframes open-profile { from { opacity: .35; transform: translateY(9px) scale(.98) } }
-dialog[open] { animation: open-profile .24s var(--ease); box-shadow: 0 24px 110px #0006; border-radius: 1.4rem }
+dialog[open] { animation: open-profile .24s var(--ease) }
 .profile-photo img { animation: arrive .33s var(--ease) }
 .profile-link:hover .icon { transform: translate(2px,-2px) }
 .profile-link .icon { transition: transform .24s var(--ease) }
@@ -415,39 +411,98 @@ dialog[open] { animation: open-profile .24s var(--ease); box-shadow: 0 24px 110p
   .member:hover .portrait img { filter: grayscale(0); transform: scale(1.045) }
 }
 html:has(dialog[open]) { overflow: hidden }
-dialog { padding: 0; width: min(28rem,100% - 2rem); color: var(--ink); max-height: 92svh; overflow-y: auto }
+dialog {
+  --side: clamp(3.2rem, 11vw, 4rem);
+  width: min(28rem, 100% - 2 * var(--side) - 1rem);
+  max-height: none;
+  padding: 0;
+  border: none;
+  color: var(--ink);
+  background: transparent;
+  overflow: visible;
+}
 dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
+.profile-card {
+  position: relative;
+  max-height: 92svh;
+  overflow-y: auto;
+  border-radius: 1.4rem;
+  box-shadow: 0 24px 110px #0006;
+}
 .close { position: absolute; z-index: 1; right: .9rem; top: .9rem; border: 1px solid #ffffff45; background: #0a0a0acc; color: white }
 .close:hover { background: #1a1a1a }
-.profile-photo { height: min(28rem, 59svh, 100vw - 2rem); overflow: hidden; background: var(--raised) }
-.profile-caption, .switch-person { display: flex; align-items: center; justify-content: space-between; gap: .5rem }
+.profile-photo { aspect-ratio: 1; width: 100%; max-height: min(59svh, max(8rem, 92svh - 10rem)); overflow: hidden; background: var(--raised) }
+.switch-person {
+  position: absolute;
+  top: 50%;
+  inset-inline: calc(-1 * var(--side));
+  translate: 0 -50%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.switch-person button {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--card);
+  box-shadow: 0 3px 14px #0002;
+  pointer-events: auto;
+}
+.switch-person button:is(:hover,:focus-visible) { background: var(--solid); color: var(--contrast) }
 .profile-caption { padding: 1.3rem }
 .profile-caption h3 { margin-top: .4rem }
 .profile-link { border-top: 1px solid var(--border); margin: 0 1.3rem; padding: 1.05rem 0 }
 .profile-link:hover { color: var(--ink) }
+@media (max-width: 26rem) {
+  .profile-caption { padding: 1rem }
+  .profile-link { margin: 0 1rem; font-size: .82rem; padding-block: .9rem }
+}
+@media (min-width: 34rem) and (max-height: 30rem) {
+  dialog { width: min(34rem, 100% - 2 * var(--side) - 1rem) }
+  .profile-card { display: grid; grid-template-columns: 46% 1fr; min-height: min(16rem, 86svh) }
+  .profile-photo { grid-row: span 2; position: relative; aspect-ratio: auto; max-height: none }
+  .profile-photo img { position: absolute; inset: 0 }
+  .profile-caption { align-self: end; padding: 4rem 1rem 1rem }
+  .profile-link { align-self: start; margin: 0 1rem; font-size: .84rem; gap: .5rem }
+}
 
 /* A single, keyboard-accessible roster supports both the hierarchy and grid. */
 .layout-picker {
-  display: inline-flex;
+  --gap: .2rem;
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
   flex-shrink: 0;
   background: var(--card);
   border: 1px solid var(--border);
   padding: .25rem;
-  gap: .2rem;
+  gap: var(--gap);
   border-radius: 2rem;
 }
+.layout-picker::before {
+  content: "";
+  grid-area: 1 / 1;
+  background: var(--solid);
+  border-radius: inherit;
+  transition: transform .34s cubic-bezier(.22,.75,.22,1);
+}
+[data-view="grid"] .layout-picker::before { transform: translateX(calc(100% + var(--gap))) }
 .layout-picker button {
+  grid-row: 1;
+  z-index: 1;
   color: var(--muted);
   align-items: center;
+  justify-content: center;
   gap: .56rem;
   border-radius: 2rem;
   padding: .65rem 1.05rem;
-  transition: background .22s, color .22s;
+  transition: color .22s;
   font-size: .9rem;
   font-weight: 550;
 }
+.layout-picker [data-layout="tree"] { grid-column: 1 }
+.layout-picker [data-layout="grid"] { grid-column: 2 }
 .layout-picker button:hover { color: var(--ink) }
-.layout-picker [aria-pressed="true"] { color: var(--contrast); background: var(--solid) }
+.layout-picker [aria-pressed="true"] { color: var(--contrast) }
 .layout-picker .icon { width: 1.04rem; height: 1.04rem }
 [data-view="grid"] :is(.leadership,.departments,.branch,.branch-members) { display: contents }
 [data-view="grid"] .branch h3, [data-view="tree"] .filters { display: none }
@@ -458,6 +513,8 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
   --elbow: .72rem;
   display: block;
   position: relative;
+  max-width: 68rem;
+  margin-inline: auto;
 }
 [data-view="tree"] .people::before {
   content: "";
@@ -470,8 +527,8 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
 [data-view="tree"] .member { position: relative; z-index: 1 }
 [data-view="tree"] .leadership {
   display: grid;
-  width: min(100%,18.6rem);
-  gap: calc(1.65 * var(--stem));
+  width: min(100%, 27rem);
+  gap: calc(1.35 * var(--stem));
   margin: auto;
   position: relative;
 }
@@ -486,7 +543,7 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
   display: flex;
   align-items: center;
   padding: 0;
-  border-radius: 1rem;
+  border-radius: 1.2rem;
   background: var(--panel);
   border-color: var(--wire);
   box-shadow: 0 5px 16px #0001;
@@ -495,11 +552,17 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
   border-color: color-mix(in srgb,var(--ink) 65%, var(--bg));
   box-shadow: 0 0 24px var(--grid),inset 0 0 18px var(--grid);
 }
-[data-view="tree"] .leadership .portrait { width: 4.7rem; aspect-ratio: 1; flex: none; align-self: stretch; border-radius: 0 }
-[data-view="tree"] .leadership .bio { padding: .3rem .75rem .3rem 1.14rem; width: 100%; gap: .3rem }
-[data-view="tree"] .leadership .bio .role { grid-column: 1; font-size: .68rem }
+[data-view="tree"] .leadership .portrait {
+  width: 42%;
+  min-height: clamp(6.6rem, 16.5svh, 10rem);
+  aspect-ratio: auto;
+  flex: none;
+  align-self: stretch;
+}
+[data-view="tree"] .leadership .bio { padding: 1rem 1.4rem 1rem 1.65rem; flex: 1; gap: .44rem }
+[data-view="tree"] .leadership .bio .role { grid-column: 1 }
 [data-view="tree"] .leadership .round { grid-row: 1/3; grid-column: 2 }
-[data-view="tree"] .leadership strong { font-size: 1.55rem }
+[data-view="tree"] .leadership strong { font-size: 2.15rem }
 [data-view="tree"] .departments {
   position: relative;
   display: grid;
@@ -575,13 +638,13 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
   border-inline: 1px solid var(--wire);
 }
 [data-view="tree"] .branch .bio { padding: .9rem; gap: .35rem }
-@media (min-width: 66.01rem) {
+@media (min-width: 54.01rem) {
   [data-view="tree"] .branch .member { display: grid; grid-template-columns: minmax(0,1fr); align-items: end; border-radius: 1rem }
   [data-view="tree"] .branch .member > span { grid-area: 1 / 1 }
   [data-view="tree"] .branch .bio {
     z-index: 2;
     color: #fff;
-    padding-inline: clamp(.6rem, 3vw - 1.4rem, 1rem);
+    padding-inline: clamp(.55rem, 1vw, .8rem);
     background: linear-gradient(transparent,#070a10bf);
     padding-top: 2rem;
   }
@@ -589,7 +652,7 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
   [data-view="tree"] .branch .round { color: white; border-color: #ffffff52; background: #0c0c1144 }
   [data-view="tree"] .branch .member:hover .round { color: #111; background: #fff }
 }
-[data-view="tree"] .branch .bio strong { font-size: clamp(1.05rem,1.55vw,1.42rem) }
+[data-view="tree"] .branch .bio strong { font-size: clamp(.95rem,1.42vw,1.14rem) }
 [data-view="tree"] .branch .round { width: 1.62rem; height: 1.62rem }
 [data-view="tree"] .branch .round .icon { width: .82rem; height: .82rem }
 [data-view="tree"] .branch .role { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
@@ -598,19 +661,17 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
   #team { padding-block: clamp(2.45rem, 13svh - 3.5rem, 7rem) }
   #team .section-head { margin-bottom: clamp(1.35rem, 6svh - 1.3rem, 2.4rem) }
   [data-view="tree"] .people { --stem: clamp(.96rem, 4svh - .85rem, 1.45rem) }
-  [data-view="tree"] .branch .portrait { max-height: max(8rem, 21svh); width: 100% }
-  [data-view="tree"] .leadership .portrait { width: clamp(3.62rem, 8.2svh, 4.7rem) }
-  [data-view="tree"] .branch .bio { padding-block: .72rem }
+  [data-view="tree"] .branch .portrait { aspect-ratio: 1.32; max-height: clamp(6rem, 13.5svh, 8rem); width: 100% }
+  [data-view="tree"] .branch .bio { padding-bottom: .65rem }
 }
 @media (min-width: 54.01rem) and (max-height: 49rem) {
   #team h2 { font-size: min(4rem, 5.4vw) }
   #team .section-head { margin-bottom: 1rem }
   [data-view="tree"] .branch h3 { padding-block: .35rem }
-  [data-view="tree"] .branch .portrait { max-height: max(7.5rem, 19svh) }
 }
 @media (max-width: 66rem) {
   [data-view="tree"] .people { --gap: .65rem; --stem: 1.15rem }
-  [data-view="tree"] .branch .bio { padding: .8rem .4rem; text-align: center; display: block }
+  [data-view="tree"] .branch .bio { text-align: center; display: block }
   [data-view="tree"] .branch .round { display: none }
 }
 @media (max-width: 54rem) {
@@ -673,15 +734,20 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
 }
 @media (max-width: 47rem) {
   #team .section-head { display: flex; flex-wrap: wrap; gap: .9rem }
-  .layout-picker button { font-size: .84rem; padding: .54rem .8rem }
+  .layout-picker button { font-size: .84rem; padding: .54rem .62rem; gap: .38rem }
   [data-view="tree"] .people { --gap: .7rem; --stem: 1rem; --arm: .58rem }
-  [data-view="tree"] .leadership { width: 15rem }
-  [data-view="tree"] .leadership .portrait { width: 3.7rem }
-  [data-view="tree"] .leadership strong { font-size: 1.34rem }
-  [data-view="tree"] .leadership .bio { padding: .3rem .62rem .3rem .95rem }
+  [data-view="tree"] .leadership { width: min(94%, 23rem) }
+  [data-view="tree"] .leadership .portrait { min-height: clamp(5rem, 26vw, 7rem) }
+  [data-view="tree"] .leadership strong { font-size: 1.7rem }
+  [data-view="tree"] .leadership .bio { padding: .65rem .85rem .65rem 1.1rem }
+  [data-view="tree"] .leadership .bio .role { font-size: .66rem }
   [data-view="tree"] .branch h3 { font-size: .88rem }
   [data-view="tree"] .branch .member { gap: .42rem }
   [data-view="tree"] .branch .bio strong { font-size: clamp(.9rem,3.9vw,1.17rem) }
+}
+@media (max-width: 26rem) {
+  #team h2 { font-size: 9.5vw }
+  #team .section-head { gap: .65rem }
 }
 @media (max-width: 23rem) {
   [data-view="tree"] .branch .member { gap: .32rem; padding: 0 }
@@ -699,7 +765,7 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
   gap: 7%;
   align-items: center;
 }
-.community-intro p:not(.label) { margin-top: 1.25rem; max-width: 36ch; text-wrap: pretty }
+.community-intro p { margin-top: 1.25rem; max-width: 36ch; text-wrap: pretty }
 .networks { border-top: 1px solid var(--border) }
 .social {
   display: grid;
@@ -731,18 +797,17 @@ dialog::backdrop { background: rgb(3 5 10 / .64); backdrop-filter: blur(12px) }
 .social:is(:hover,:focus-visible) { border-color: var(--brand-color) }
 @media (max-width: 60rem) {
   .community-inner { grid-template-columns: minmax(0,1fr); gap: 2rem }
-  .community-intro p:not(.label) { max-width: 48ch }
+  .community-intro p { max-width: 48ch }
 }
 
 /* Footer */
-footer { background: linear-gradient(var(--bg),var(--card)); padding-block: 3.7rem 2rem; color: var(--muted) }
-.footer-main { padding-bottom: 2.5rem }
-footer .brand { color: var(--ink); font-size: clamp(2.5rem,5.3vw,5.2rem); gap: .26em }
-footer .brand img { width: 1.33em }
+footer { background: linear-gradient(var(--bg),var(--card)); padding-block: 1.6rem 1.2rem; color: var(--muted) }
+.footer-main { padding-bottom: 1.2rem }
+footer .brand { color: var(--ink) }
 .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem clamp(1rem, 2.5vw, 2.6rem) }
 .footer-links a { font-size: .94rem; font-weight: 500; padding-block: .6rem }
 .footer-links a:hover, .to-top:hover { color: var(--ink) }
-.footer-base { border-top: 1px solid var(--border); padding-top: 1.6rem; font-size: .84rem }
+.footer-base { border-top: 1px solid var(--border); padding-top: 1.1rem; font-size: .84rem }
 .footer-base small { font-size: inherit }
 .to-top { font-weight: 500; gap: .4rem; white-space: nowrap }
 .to-top .icon { width: 1rem }
@@ -822,8 +887,7 @@ footer .brand img { width: 1.33em }
   #games .section-head { flex-wrap: wrap; gap: 1rem }
   .games-empty { padding-block: 1.5rem .75rem }
   .section { padding-block: 3.5rem }
-  .label { font-size: .69rem }
-  h2 { font-size: clamp(2.6rem, 10.65vw, 4rem); margin-top: .8rem }
+  h2 { font-size: clamp(2.6rem, 10.65vw, 4rem) }
   .studio { grid-template-columns: minmax(0,1fr); gap: 2rem }
   .studio figure { aspect-ratio: 1.65 }
   .people { gap: .72rem }
@@ -838,11 +902,11 @@ footer .brand img { width: 1.33em }
   .social strong { font-size: 1.1rem }
   .filters { gap: .25rem; background: none; border: none; padding: 0; margin-bottom: 1rem }
   .filters button { padding: .68rem .58rem; font-size: .8rem }
-  footer { padding-block: 2.5rem 1.6rem }
-  .footer-main { flex-direction: column; align-items: flex-start; padding-bottom: 1.55rem }
+  footer { padding-block: 1.4rem 1.1rem }
+  .footer-main { flex-direction: column; align-items: flex-start; gap: .65rem; padding-bottom: .75rem }
   .footer-links { gap: .2rem 1rem }
   .footer-links a { font-size: .84rem }
-  .footer-base { font-size: .75rem; align-items: flex-start; padding-top: 1.15rem }
+  .footer-base { font-size: .75rem; align-items: flex-start; padding-top: .85rem }
   .footer-base small { line-height: 1.5 }
 }
 @media (max-width: 30rem) {
@@ -891,6 +955,7 @@ footer .brand img { width: 1.33em }
 }
 @media (forced-colors: active) {
   h1 span { color: CanvasText }
+  .layout-picker [aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px }
 }
 
 .social { transition: border-color .25s }
@@ -912,7 +977,7 @@ footer .brand img { width: 1.33em }
 @media (min-width: 60.01rem) and (min-height: 36rem) {
   .apply-intro { position: sticky; top: calc(var(--bar) + 2rem) }
 }
-.apply-intro > p:not(.label) {
+.apply-intro > p {
   color: var(--muted);
   font-size: 1.05rem;
   line-height: 1.68;
@@ -968,7 +1033,7 @@ footer .brand img { width: 1.33em }
 .field { display: grid; position: relative; gap: .54rem; min-width: 0 }
 .handles .field span { display: flex; gap: .52rem; align-items: center }
 .handles .icon { width: 1rem; height: 1rem; color: var(--muted) }
-.field :is(input,textarea) {
+.field :is(input,textarea,select) {
   scroll-margin-block: 3.5rem 1rem;
   width: 100%;
   min-width: 0;
@@ -983,12 +1048,28 @@ footer .brand img { width: 1.33em }
   transition: box-shadow .2s, border-color .2s;
 }
 .field :is(input,textarea)::placeholder { color: var(--faint); opacity: 1; font-size: .9rem }
-.field :is(input,textarea):hover { border-color: color-mix(in srgb,var(--border),var(--muted) 42%) }
-.field :is(input,textarea):focus {
+.field :is(input,textarea,select):hover { border-color: color-mix(in srgb,var(--border),var(--muted) 42%) }
+.field :is(input,textarea,select):focus {
   outline: 2px solid transparent;
   border-color: var(--ink);
   box-shadow: 0 0 0 3px color-mix(in srgb,var(--ink) 10%, transparent);
 }
+.field select { min-height: 3.1rem; padding-right: 2.45rem; appearance: none; cursor: pointer; text-overflow: ellipsis }
+.field:has(select)::after {
+  content: "";
+  position: absolute;
+  right: 1.15rem;
+  bottom: 1.42rem;
+  width: .44rem;
+  height: .44rem;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.field select:invalid { color: var(--faint) }
+.field select:disabled { cursor: default }
+.field select option { background: var(--card); color: var(--ink) }
 .field:has(textarea) { grid-template-columns: minmax(0,1fr) auto; align-items: end }
 .field textarea { grid-column: 1 / -1; min-height: 5.6rem }
 .count {
@@ -1037,17 +1118,17 @@ footer .brand img { width: 1.33em }
 @media (max-width: 60rem) {
   .recruitment { grid-template-columns: minmax(0,1fr); gap: 2rem; max-width: 43rem }
   .apply-intro { padding-top: 0 }
-  .apply-intro > p:not(.label), .apply-note { max-width: none }
+  .apply-intro > p, .apply-note { max-width: none }
   .apply-note { margin-top: 1rem; padding-top: 1rem }
 }
 @media (max-width: 38rem) {
   #application { border: 0; background: none; padding: 0; box-shadow: none; gap: 1.25rem }
   .handles { grid-template-columns: minmax(0,1fr); gap: 1.25rem }
   .periods { grid-template-columns: repeat(2,minmax(0,1fr)) }
-  .periods span, .field :is(input,textarea) { background: var(--card) }
+  .periods span, .field :is(input,textarea,select) { background: var(--card) }
   .submit-row { flex-direction: column; align-items: stretch; gap: .95rem }
   .submit-row p { max-width: none }
-  .apply-intro > p:not(.label) { font-size: 1rem }
+  .apply-intro > p { font-size: 1rem }
   .apply-note { font-size: .82rem }
   #application legend span { float: none; display: block; margin-top: .22rem }
 }

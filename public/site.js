@@ -1,4 +1,5 @@
-import { ageOn, localDate, submitApplication } from './apply.js';
+import { ageOn, localDate, submitApplication, zoneOffset } from './apply.js';
+import { locations } from './locations.js';
 
 const $ = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
@@ -217,7 +218,7 @@ function roster() {
     account.href = user ? 'https://www.roblox.com/users/' + user + '/profile' : group;
     account.querySelector('span').textContent = user ? '@' + handle + ' on Roblox' : 'Offset Collective on Roblox';
     if (!profile.open) profile.showModal();
-    profile.scrollTop = 0;
+    profile.querySelector('.profile-card').scrollTop = 0;
   }
   people.forEach(card => card.addEventListener('click', () => show(selection.indexOf(card))));
   $('.close').addEventListener('click', () => profile.close());
@@ -330,7 +331,25 @@ dashboard();
 const application = $('#application');
 const submissionStatus = application.querySelector('output');
 const submitButton = application.querySelector('button[type="submit"]');
-const birthdate = application.elements.birthdate;
+const { birthdate, country, timezone } = application.elements;
+for (const [code, place] of Object.entries(locations)) country.add(new Option(place.name, code));
+
+function updateTimeZones() {
+  const zones = locations[country.value]?.zones ?? [];
+  const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const prompt = new Option(zones.length ? 'Select your time zone' : 'Select a country first', '');
+  prompt.disabled = true;
+  timezone.replaceChildren(prompt);
+  for (const zone of zones) {
+    const city = zone.split('/').pop().replaceAll('_', ' ');
+    const offset = zoneOffset(zone);
+    timezone.add(new Option(offset ? city + ' (' + offset + ')' : city, zone));
+  }
+  timezone.disabled = !zones.length;
+  timezone.value = zones.length === 1 ? zones[0] : zones.includes(deviceZone) ? deviceZone : '';
+}
+country.addEventListener('change', updateTimeZones);
+updateTimeZones();
 function updateAge() {
   birthdate.max = localDate();
   const age = ageOn(birthdate.value, birthdate.max);
@@ -353,6 +372,7 @@ application.addEventListener('input', ({target}) => {
 });
 application.addEventListener('reset', () => requestAnimationFrame(() => {
   updateAge();
+  updateTimeZones();
   application.querySelectorAll('textarea').forEach(countAnswer);
 }));
 application.addEventListener('submit', async event => {
@@ -382,16 +402,18 @@ application.addEventListener('submit', async event => {
   status.removeAttribute('data-error');
   const fields = [player, discord, birthdate, reason, strength, scenario];
   const periodValue = period.value;
-  availability.disabled = true;
+  availability.disabled = country.disabled = timezone.disabled = true;
   fields.forEach(field => field.readOnly = true);
   try {
     const code = await submitApplication({
       player: player.value, discord: discord.value.trim(), birthdate: birthdate.value, period: periodValue,
-      reason: reason.value, strength: strength.value, scenario: scenario.value
+      reason: reason.value, strength: strength.value, scenario: scenario.value,
+      country: country.value, timezone: timezone.value
     });
     if (code) {
       const messages = {
         birthdate: 'Check your date of birth.',
+        location: 'Choose your country and a matching time zone.',
         activation: 'Offset needs to activate this form before it can receive applications.',
         fields: 'Check both usernames, your activity period and your answers.',
         rate_limit: 'Too many applications were submitted recently. Please wait before trying again.',
@@ -414,7 +436,8 @@ application.addEventListener('submit', async event => {
   } finally {
     fields.forEach(field => field.readOnly = false);
     button.disabled = false;
-    availability.disabled = false;
+    availability.disabled = country.disabled = false;
+    timezone.disabled = !country.value;
     button.querySelector('span').textContent = 'Submit application';
   }
 });

@@ -1,3 +1,16 @@
+import { locations } from './locations.js';
+
+// Keep the IANA identifier even when an older browser lacks a recent zone.
+export function zoneOffset(timezone, now = new Date()) {
+  try {
+    const format = new Intl.DateTimeFormat('en', { timeZone: timezone, timeZoneName: 'longOffset' });
+    const offset = format.formatToParts(now).find(part => part.type === 'timeZoneName').value;
+    return offset === 'GMT' ? 'UTC+00:00' : offset.replace('GMT', 'UTC');
+  } catch {
+    return '';
+  }
+}
+
 // Calendar dates stay in the applicant's local time zone, including near midnight.
 export function localDate(now = new Date()) {
   const pad = number => String(number).padStart(2, '0');
@@ -15,15 +28,18 @@ export function ageOn(birthdate, today = localDate()) {
 }
 
 // FormSubmit accepts AJAX directly from the page. Never retry a POST automatically.
-export async function submitApplication({player, discord, birthdate, period, reason, strength, scenario}, send = fetch, today = localDate()) {
+export async function submitApplication({player, discord, birthdate, period, reason, strength, scenario, country, timezone}, send = fetch, today = localDate()) {
   const age = ageOn(birthdate, today);
   if (age === null) return 'birthdate';
+  if (typeof country !== 'string' || !Object.hasOwn(locations, country) ||
+      !locations[country].zones.includes(timezone)) return 'location';
   if (typeof player !== 'string' || typeof discord !== 'string' ||
       !/^[A-Za-z0-9_]{3,20}$/.test(player) ||
       !/^@?[a-zA-Z0-9_.]{2,32}$/.test(discord) ||
       !['Late night', 'Morning', 'Afternoon', 'Evening'].includes(period) ||
       ![reason, strength, scenario].every(text => typeof text === 'string' && text.trim() && text.length <= 350)) return 'fields';
 
+  const offset = zoneOffset(timezone);
   const response = await send('https://formsubmit.co/ajax/offset.roblox@gmail.com', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -36,6 +52,8 @@ export async function submitApplication({player, discord, birthdate, period, rea
       'Discord username': discord.replace(/^@/, ''),
       'Date of birth (YYYY-MM-DD)': birthdate,
       'Current age': String(age),
+      'Country or region': locations[country].name,
+      'Time zone': offset ? timezone + ' (' + offset + ')' : timezone,
       'Most active (local time)': period,
       'Motivation': reason.trim(),
       'What sets me apart': strength.trim(),

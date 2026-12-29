@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ageOn, localDate, submitApplication } from '../public/apply.js';
+import { ageOn, localDate, submitApplication, zoneOffset } from '../public/apply.js';
+import { locations } from '../public/locations.js';
 
-const fields = { player:'Test123', discord:'@test.user', birthdate:'2003-10-25', period:'Evening', reason:'Motivation', strength:'Experience', scenario:'Solution' };
+const fields = { player:'Test123', discord:'@test.user', birthdate:'2003-10-25', period:'Evening', reason:'Motivation', strength:'Experience', scenario:'Solution', country:'BR', timezone:'America/Sao_Paulo' };
 
 test('staff form accepts confirmed responses and sends only application fields', async () => {
   for (const success of [true, 'true']) {
@@ -19,6 +20,8 @@ test('staff form accepts confirmed responses and sends only application fields',
         'Discord username': 'test.user',
         'Date of birth (YYYY-MM-DD)': fields.birthdate,
         'Current age': '22',
+        'Country or region': 'Brazil',
+        'Time zone': 'America/Sao_Paulo (UTC-03:00)',
         'Most active (local time)': fields.period,
         'Motivation': fields.reason,
         'What sets me apart': fields.strength,
@@ -29,6 +32,26 @@ test('staff form accepts confirmed responses and sends only application fields',
     assert.equal(calls, 1);
     assert.equal(code, null);
   }
+});
+
+test('only a time zone listed for the selected country may be submitted', async () => {
+  for (const invalid of [{country:''}, {country:'__proto__'}, {country:'PT'}, {timezone:undefined}, {timezone:'Europe/Lisbon'}]) {
+    assert.equal(await submitApplication({...fields, ...invalid}, () => assert.fail()), 'location');
+  }
+  assert.ok(locations.PT.zones.includes('Atlantic/Azores'));
+  for (const place of Object.values(locations)) {
+    assert.ok(place.name && place.zones.length);
+    assert.equal(new Set(place.zones).size, place.zones.length);
+  }
+});
+
+test('time zone offsets include daylight saving and fractional hours', () => {
+  const winter = new Date('2026-01-15T12:00Z');
+  const summer = new Date('2026-07-15T12:00Z');
+  assert.equal(zoneOffset('Europe/Lisbon',winter), 'UTC+00:00');
+  assert.equal(zoneOffset('Europe/Lisbon',summer), 'UTC+01:00');
+  assert.equal(zoneOffset('Asia/Kathmandu',summer), 'UTC+05:45');
+  assert.equal(zoneOffset('Invalid/Zone',winter), '');
 });
 
 test('staff form distinguishes activation, rejection and service failures', async () => {
